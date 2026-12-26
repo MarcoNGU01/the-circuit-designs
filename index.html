@@ -27,8 +27,9 @@ h1{font-size:clamp(36px,6vw,60px)}header p{margin:8px 0 0;max-width:64ch}
 main{padding:32px var(--gut) 72px}
 .group{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin:0 0 18px}.group h2{font-size:32px}.group p{margin:0;color:var(--soft)}
 .wall{display:grid;gap:32px 24px;margin-bottom:56px}
-#tplSets{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+#tplSets,#xmasTop{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 #tplPages{grid-template-columns:repeat(auto-fill,minmax(min(46%,210px),1fr))}
+#xmasOthers{grid-template-columns:repeat(auto-fill,minmax(min(46%,240px),1fr))}
 .card{text-align:left;display:flex;flex-direction:column;gap:12px}
 .card .page{outline:1px solid var(--line);transition:outline-color .15s}.card:hover .page{outline:3px solid var(--red)}
 .card h3{font-size:24px}.card span.d{color:var(--soft);font-size:15px;display:block;margin-top:4px}
@@ -182,6 +183,7 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
 <header><h1>The Circuit</h1><p id="lead"></p></header>
 <nav class="tabs" aria-label="Sections">
   <a href="#template">Template</a>
+  <a href="#christmas">Christmas Vol. 1</a>
   <a href="#guide">Style Guide &amp; Rules</a>
   <a href="#picker">Photo Picker</a>
 </nav>
@@ -198,6 +200,31 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
     <section>
       <div class="group"><h2>All 16 page types</h2><p>Mix and match for any even page count. Click any page to inspect at full size.</p></div>
       <div class="wall" id="tplPages"></div>
+    </section>
+  </main>
+</div>
+
+<div id="xmasView" hidden>
+  <div class="bar">
+    <div class="set" id="xmasPage" role="group" aria-label="Choose page preview"><span>Show</span></div>
+    <div class="set" id="xmasVibe" role="group" aria-label="Filter variants by vibe"><span>Vibe</span></div>
+  </div>
+  <main>
+    <section id="xmasTopSec">
+      <div class="group"><h2>Top 3 full 10-page Christmas issues</h2><p>Complete Vol. 1 editions exported to PowerPoint and print-ready PDF.</p></div>
+      <div class="wall" id="xmasTop"></div>
+    </section>
+    <section id="xmasOthersSec">
+      <div class="group"><h2>All 9 other variants</h2><p>5 key pages each (Cover, Contents, Event Log, Meet CORA, Back cover) to compare every direction.</p></div>
+      <div class="wall" id="xmasOthers"></div>
+    </section>
+    <section id="xmasRec">
+      <div class="group"><h2>Recommendation summary</h2><p>Which of the top 3 to pick depending on your goal.</p></div>
+      <table class="map">
+        <tr><th><a href="#xmas-solder-gold">1. Solder Gold</a> &mdash; Best overall</th><td>Warm brushed-gold PCB traces sit naturally on RSA&rsquo;s dark charcoal, feel unmistakably engineered rather than clip-art, and stay harmonious next to CORA blue and ECHO orange.</td></tr>
+        <tr><th><a href="#xmas-led-fairy-string">2. LED Fairy String</a> &mdash; Pure black + red RSA</th><td>Keeps the exact black-and-red Circuit palette with zero extra accent colours, adding festive warmth purely through delicate LED fairy-light strands.</td></tr>
+        <tr><th><a href="#xmas-winter-paper">3. Winter Paper</a> &mdash; Best for ink-saving print</th><td>Crisp off-white winter paper stock drastically reduces black toner/ink coverage for physical campus handouts while keeping the 12-column grid sharp.</td></tr>
+      </table>
     </section>
   </main>
 </div>
@@ -399,6 +426,7 @@ const TPL_PAGES = [
   'Place \u2014 The Attic','Long article (page 1)','Long article (page 2)','Person profile','Short news','Calendar','Partner page','Join us','Back cover'
 ];
 const ISSUE01_PAGES = ['Cover','Hello and contents','Event Log','Event Log','European Robotics Hackathon','Meet CORA','Meet ECHO','ManufaCo','The Attic','Back cover'];
+const XMAS_KEY_PAGES = ['Cover','Hello and contents','Event Log','Meet CORA','Back cover'];
 const SG_PAGES = ['Page 1 \u2014 Colour, Type & Blocks','Page 2 \u2014 All 16 Page Types, Photos, Lines & Grid'];
 
 const SETS = [
@@ -444,8 +472,77 @@ const PAGE_TYPES = [
 ];
 const LAYOUTS = {all:'All',blocks:'Header photo + blocks',full:'Full-page photo',side:'Side photo',open:'Open text columns',center:'Object in the centre'};
 
+const XMAS_SETS = [
+  {id:'xmas-solder-gold',num:3,full:'xf1',pages:ISSUE01_PAGES,vibe:'robotics',top:true,xmas:true,name:'1. Solder Gold',
+   pick:'#1 Recommended \u00b7 10-page issue',
+   idea:'Warm brushed-gold PCB traces and a subtle holiday glow on deep RSA charcoal, keeping every Vol. 1 photo and word untouched.',
+   good:'Best overall Christmas edition \u2014 unmistakably RSA Delft, festive without clashing with CORA blue or ECHO orange.',
+   watch:'The Attic office photo is still 93 dpi from Vol. 1; swap in a sharper photo before printing.',
+   file:'christmas/1 Solder Gold (Christmas Vol 1).pptx (and .pdf)'},
+  {id:'xmas-led-fairy-string',num:2,full:'xf2',pages:ISSUE01_PAGES,vibe:'robotics',top:true,xmas:true,name:'2. LED Fairy String',
+   pick:'#2 Runner-up \u00b7 10-page issue',
+   idea:'Pure black-and-red RSA palette accented with delicate warm-white LED fairy-light strands along headers and dividers.',
+   good:'Purest RSA brand fidelity \u2014 zero gold or green, just crisp red, black, and subtle robotics fairy lights.',
+   watch:'More understated than Solder Gold; inspect at full size to appreciate the fine LED glow details.',
+   file:'christmas/2 LED Fairy String (Christmas Vol 1).pptx (and .pdf)'},
+  {id:'xmas-winter-paper',num:8,full:'xf3',pages:ISSUE01_PAGES,vibe:'cozy',top:true,xmas:true,name:'3. Winter Paper',
+   pick:'#3 Light print wildcard \u00b7 10-page issue',
+   idea:'Crisp off-white winter paper stock with dark typography, subtle frost accents, and RSA red highlights.',
+   good:'Ink-saving physical printing and campus handouts where heavy black coverage is not practical.',
+   watch:'Biggest departure from the dark-mode Circuit look; check photo edges against the light background.',
+   file:'christmas/3 Winter Paper (Christmas Vol 1).pptx (and .pdf)'},
+  {id:'xmas-pcb-snowflake',num:1,full:'x01',pages:XMAS_KEY_PAGES,vibe:'robotics',xmas:true,name:'01. PCB Snowflake',
+   idea:'Geometric copper-and-red circuit-board snowflakes framing headers and section corners.',
+   good:'Leaning into the hardware-engineering theme with a crisp, unmistakable winter motif.',
+   watch:'Snowflake geometry can feel busier on dense photo headers than Solder Gold.',
+   file:'christmas/variants/01 PCB Snowflake.pptx'},
+  {id:'xmas-champagne-foil',num:4,full:'x04',pages:XMAS_KEY_PAGES,vibe:'luxury',xmas:true,name:'04. Champagne Foil',
+   idea:'Muted champagne-gold rules, hairline borders, and soft metallic sheen over dark editorial blocks.',
+   good:'Gala or end-of-year sponsor edition with a restrained, magazine-grade luxury feel.',
+   watch:'Paler metallic tones need good screen brightness or coated paper to pop.',
+   file:'christmas/variants/04 Champagne Foil.pptx'},
+  {id:'xmas-velvet-pine',num:5,full:'x05',pages:XMAS_KEY_PAGES,vibe:'luxury',xmas:true,name:'05. Velvet Pine',
+   idea:'Deep evergreen pine tint blended into the dark background with warm gold and RSA red accents.',
+   good:'Classic holiday atmosphere that still reads dark, moody, and grown-up.',
+   watch:'Green undertones sit close to CORA blue on the team interview page.',
+   file:'christmas/variants/05 Velvet Pine.pptx'},
+  {id:'xmas-midnight-frost',num:6,full:'x06',pages:XMAS_KEY_PAGES,vibe:'luxury',xmas:true,name:'06. Midnight Frost',
+   idea:'Cool midnight-navy shadows paired with icy silver-blue rules and crisp winter highlights.',
+   good:'Winter-solstice and New Year tone that works beyond Christmas week itself.',
+   watch:'Cooler palette shifts away from RSA\u2019s warm black-and-red default.',
+   file:'christmas/variants/06 Midnight Frost.pptx'},
+  {id:'xmas-snowfall-dark',num:7,full:'x07',pages:XMAS_KEY_PAGES,vibe:'cozy',xmas:true,name:'07. Snowfall Dark',
+   idea:'Soft drifting snow bokeh layered lightly over dark headers while keeping body blocks clean.',
+   good:'Instant winter mood on the cover and headers without touching the core grid.',
+   watch:'Keep snow particles clear of small captions and facial details in photos.',
+   file:'christmas/variants/07 Snowfall Dark.pptx'},
+  {id:'xmas-hearth-glow',num:9,full:'x09',pages:XMAS_KEY_PAGES,vibe:'cozy',xmas:true,name:'09. Hearth Glow',
+   idea:'Warm amber fireplace-glow gradients and soft ember accents across dark cocoa-charcoal blocks.',
+   good:'Cozy, welcoming end-of-semester feel for community and reflection stories.',
+   watch:'Warm amber tint blends strongly with ECHO orange; check contrast on callouts.',
+   file:'christmas/variants/09 Hearth Glow.pptx'},
+  {id:'xmas-candy-cane-spine',num:10,full:'x10',pages:XMAS_KEY_PAGES,vibe:'playful',xmas:true,name:'10. Candy Cane Spine',
+   idea:'Diagonal red-and-white candy-cane stripe along the signature front and back cover spine strips.',
+   good:'Playful, immediately recognisable holiday twist on The Circuit\u2019s signature red spine.',
+   watch:'High-contrast stripes draw the eye fast; best for casual student distribution.',
+   file:'christmas/variants/10 Candy Cane Spine.pptx'},
+  {id:'xmas-gift-wrap',num:11,full:'x11',pages:XMAS_KEY_PAGES,vibe:'playful',xmas:true,name:'11. Gift Wrap',
+   idea:'Crisp ribbon-and-bow divider lines wrapping the cover and key feature blocks like a parcel.',
+   good:'Fun, gift-ready look for a December release or holiday social post.',
+   watch:'Decorative ribbon intersections need careful alignment if slides are hand-edited.',
+   file:'christmas/variants/11 Gift Wrap.pptx'},
+  {id:'xmas-santas-workshop',num:12,full:'x12',pages:XMAS_KEY_PAGES,vibe:'playful',xmas:true,name:"12. Santa's Workshop",
+   idea:'Cheerful red, pine, and workshop-badge accents mixing robotics craft with holiday nostalgia.',
+   good:'Maximum festive personality for a lighthearted club-wide Christmas special.',
+   watch:'Most ornamental of the 12; less formal for external partners or sponsors.',
+   file:"christmas/variants/12 Santa's Workshop.pptx"}
+];
+const ALL_SETS = [...SETS, ...XMAS_SETS];
+const XMAS_PAGES = [[0,'Covers'],[1,'Contents'],[2,'Events'],[3,'CORA'],[4,'Back']];
+const XMAS_VIBES = {all:'All',robotics:'Robotics',luxury:'Luxury',cozy:'Cozy',playful:'Playful'};
+
 const $=i=>document.getElementById(i), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let tplLayout='all', cur=null, pages=[], at=0, wallY=0;
+let tplLayout='all', xmasPage=0, xmasVibe='all', cur=null, pages=[], at=0, wallY=0;
 
 const tile=(e,file,cols,rows,k)=>{e.style.backgroundImage=`url("${file}")`;e.style.backgroundSize=`${cols*100}% ${rows*100}%`;
   e.style.backgroundPosition=`${cols>1?k%cols/(cols-1)*100:0}% ${rows>1?Math.floor(k/cols)/(rows-1)*100:0}%`};
@@ -473,6 +570,38 @@ function buildTemplate(){
   choices($('tplLayouts'),Object.entries(LAYOUTS).map(([k,l])=>[k,`${l} (${k==='all'?PAGE_TYPES.length:PAGE_TYPES.filter(x=>x.layout===k).length})`]),()=>tplLayout,v=>{tplLayout=v;tplCards.forEach(c=>c.b.hidden=tplLayout!=='all'&&c.pt.layout!==tplLayout)});
 }
 
+let xmasCards=[];
+function buildChristmas(){
+  const makeCard=d=>{
+    const b=el('button','card'),p=el('span','page'),t=el('div');
+    tile(p,`xt${xmasPage}.webp`,4,3,d.num-1);
+    t.append(el('h3','',d.name));
+    if(d.pick)t.append(el('span','pick',d.pick));
+    t.append(el('span','tag',XMAS_VIBES[d.vibe]),el('span','d',d.idea));
+    b.append(p,t);
+    b.onclick=()=>{
+      const pg=d.pages.length===10?[1,2,3,6,10][xmasPage]:xmasPage+1;
+      location.hash=xmasPage?`${d.id}-${pg}`:d.id;
+    };
+    return{d,b,p};
+  };
+  const topCards=XMAS_SETS.filter(d=>d.top).map(makeCard);
+  const otherCards=XMAS_SETS.filter(d=>!d.top).map(makeCard);
+  xmasCards=[...topCards,...otherCards];
+  $('xmasTop').replaceChildren(...topCards.map(c=>c.b));
+  $('xmasOthers').replaceChildren(...otherCards.map(c=>c.b));
+  choices($('xmasPage'),XMAS_PAGES,()=>xmasPage,v=>{
+    xmasPage=v;
+    xmasCards.forEach(c=>tile(c.p,`xt${xmasPage}.webp`,4,3,c.d.num-1));
+  });
+  choices($('xmasVibe'),Object.entries(XMAS_VIBES).map(([k,l])=>[k,`${l} (${k==='all'?XMAS_SETS.length:XMAS_SETS.filter(x=>x.vibe===k).length})`]),()=>xmasVibe,v=>{
+    xmasVibe=v;
+    xmasCards.forEach(c=>c.b.hidden=xmasVibe!=='all'&&c.d.vibe!==xmasVibe);
+    $('xmasTopSec').hidden=!topCards.some(c=>!c.b.hidden);
+    $('xmasOthersSec').hidden=!otherCards.some(c=>!c.b.hidden);
+  });
+}
+
 document.querySelectorAll('[data-sg]').forEach(e=>tile(e,'sg-0.webp',2,2,+e.dataset.sg));
 
 function open(d,page){
@@ -483,7 +612,8 @@ function open(d,page){
     $('facts').replaceChildren(...[['Good for',d.good],['Watch out for',d.watch],['File',d.file]].map(([a,b])=>{const g=el('div');g.append(el('dt','',a),el('dd','',b));return g}));
     $('strip').replaceChildren(...pages.map((t,i)=>{const f=el('figure'),b=el('button'),p=el('span','page');big(p,i);b.append(p);b.setAttribute('aria-label',`Enlarge page ${i+1}, ${t}`);
       b.onclick=()=>{go(i,false);$('zoom').showModal();show()};f.append(b,el('figcaption','',`${i+1}. ${t}`));return f}));
-    const k=SETS.indexOf(d),L=SETS.length,P=SETS[(k+L-1)%L],N=SETS[(k+1)%L];
+    const list=d.xmas?XMAS_SETS:SETS,k=list.indexOf(d),L=list.length,P=list[(k+L-1)%L],N=list[(k+1)%L];
+    $('back').textContent=d.xmas?'Back to Christmas Vol. 1':'Back to template';
     $('prevD').textContent='\u2190 '+P.name;$('nextD').textContent=N.name+' \u2192';
     $('prevD').onclick=()=>{location.hash=P.id};$('nextD').onclick=()=>{location.hash=N.id};
   }
@@ -501,24 +631,29 @@ $('strip').addEventListener('scroll',()=>{if(Date.now()<hold||$('zoom').open)ret
   if(s>0&&s+$('strip').clientWidth>=$('strip').scrollWidth-4)b=pages.length-1;
   if(b!==at){at=b;label()}},{passive:true});
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>go(at+ +b.dataset.s));
-$('closeZoom').onclick=()=>$('zoom').close();$('back').onclick=()=>{location.hash='template'};
+$('closeZoom').onclick=()=>$('zoom').close();
+const home=()=>{location.hash=cur&&cur.xmas?'christmas':'template'};
+$('back').onclick=home;
 addEventListener('keydown',e=>{if($('one').hidden||e.altKey||e.ctrlKey||e.metaKey)return;
-  if(e.key==='ArrowRight'){e.preventDefault();go(at+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(at-1)}else if(e.key==='Escape'&&!$('zoom').open)location.hash='template'});
+  if(e.key==='ArrowRight'){e.preventDefault();go(at+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(at-1)}else if(e.key==='Escape'&&!$('zoom').open)home()});
 
 function route(){
   const h=location.hash.slice(1);
-  let d=SETS.find(x=>x.id===h),pg=0;
-  if(!d){const m=h.match(/^(.+?)-(\d+)$/);d=m&&SETS.find(x=>x.id===m[1]);if(d)pg=(+m[2]||1)-1}
+  let d=ALL_SETS.find(x=>x.id===h),pg=0;
+  if(!d){const m=h.match(/^(.+?)-(\d+)$/);d=m&&ALL_SETS.find(x=>x.id===m[1]);if(d)pg=(+m[2]||1)-1}
   if($('zoom').open)$('zoom').close();
   if(d)return open(d,pg);
-  const tab=h==='guide'?'guide':h==='picker'?'picker':'template';
+  const tab=h==='guide'?'guide':h==='picker'?'picker':h==='christmas'?'christmas':'template';
   $('tplView').hidden=tab!=='template';
+  $('xmasView').hidden=tab!=='christmas';
   $('guide').hidden=tab!=='guide';
   $('picker').hidden=tab!=='picker';
   $('lead').textContent=tab==='guide'
     ?'Design rules, typography, grid, and pre-print checklist for The Circuit.'
     :tab==='picker'
     ?'Assign photos to every issue slot, preview real focal-point crops with fade overlays, and verify print DPI.'
+    :tab==='christmas'
+    ?'12 Christmas Vol. 1 variants built on your chosen photos without changing a single word. Click any variant to inspect at full size.'
     :'Modular 16-page-type newsletter template, Issue 01, and style guide for RSA Delft.';
   [...document.querySelectorAll('.tabs a')].forEach(a=>{if(a.hash==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const was=!$('one').hidden;cur=null;$('one').hidden=true;$('all').hidden=false;
@@ -2012,7 +2147,7 @@ function pkHandleImport(e){
   reader.readAsText(file);
 }
 
-buildTemplate();route();
+buildTemplate();buildChristmas();route();
 </script>
 </body>
 </html>
