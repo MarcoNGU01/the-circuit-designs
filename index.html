@@ -1226,7 +1226,7 @@ async function pkFetchIss01Rects(){
     if(!res.ok)return;
     const data=await res.json();
     if(data&&typeof data==='object'){
-      pk.iss01Rects=data;
+      pk.iss01Rects=Array.isArray(data.slides)?data.slides.map(s=>s.rects||[]):data;
       pkRenderCanvas();
     }
   }catch(_){}
