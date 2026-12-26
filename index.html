@@ -210,7 +210,7 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
     <table class="map">
       <tr><th>Grid</th><td>A4 portrait, 12 columns, 36 pt margins, 14 pt gutters, and 14 pt vertical rhythm. Header, issue label, progress bar, and page number stay locked in fixed positions.</td></tr>
       <tr><th>Blocks</th><td>One flat dark grey (#17171B), never red. Different stories stand 14 pt apart; parts of one story are separate blocks with a 4 pt seam so the group keeps one outline.</td></tr>
-      <tr><th>Red &amp; team colours</th><td>Red gradient is used only as a page background (cover, big announcement, back cover). CORA (#7F96FF) and ECHO (#FF6600) appear only on text, lines, and the progress bar.</td></tr>
+      <tr><th>Red &amp; team colours</th><td>Solid RSA-red spine strips frame the front cover (left edge) and back cover (right edge) exclusively; red radial glow is reserved for the big announcement page. CORA (#7F96FF) and ECHO (#FF6600) appear only on text, lines, and the progress bar.</td></tr>
       <tr><th>Typography</th><td>Abel for titles and large figures, Handjet Medium for small robotic labels, subtitles, and page numbers, Inter 10.5 on 14 pt for body copy. Curly quotes, proper dashes, no widows.</td></tr>
       <tr><th>Progress bar</th><td>One dot per page on inside pages only (never cover or back cover), adapting automatically to any issue length.</td></tr>
       <tr><th>Traces</th><td>1 to 1.5 pt thin, 45&deg; corners, ending in a ring on the exact feature named. Never across a face, never decorative.</td></tr>
@@ -509,7 +509,7 @@ addEventListener('resize',()=>{if(cur)go(at,false);if(!$('picker').hidden&&pk.in
 
 /* ================= PHOTO PICKER (#picker) ================= */
 const PK_PAGE_DEFS = {
-  cover:        {label:'Cover', tpl:0, slots:[{key:'photo', ar:0.81, printW:8.27, fade:'red-black', rect:[0.0,0.0,1.0,0.873]}]},
+  cover:        {label:'Cover', tpl:0, slots:[{key:'photo', ar:0.71, printW:8.27, fade:'left-bottom', rect:[0.0,0.0,1.0,1.0]}]},
   contents:     {label:'Hello & Contents', tpl:1, slots:[{key:'photo', ar:1.8, printW:8.27, fade:'dark', rect:[0.0,0.0,1.0,0.3516]}]},
   events:       {label:'Event Log', tpl:2, slots:[
                   {key:'photo', ar:1.9, printW:8.27, fade:'dark', rect:[0.0,0.0,1.0,0.4514]},
@@ -543,7 +543,7 @@ const PK_PAGE_DEFS = {
   calendar:     {label:'Calendar', tpl:14, slots:[{key:'photo', ar:2.0, printW:8.27, fade:'left-bottom', rect:[0.0,0.0,1.0,0.3516]}]},
   partner:      {label:'Partner Page', tpl:15, slots:[{key:'photo', ar:2.5, printW:8.27, fade:'framed', rect:[0.0,0.3397,1.0,0.2352]}]},
   join:         {label:'Join Us', tpl:16, slots:[{key:'photo', ar:0.40, printW:4.59, fade:'side', rect:[0.4446,0.019,0.5554,0.981]}]},
-  back:         {label:'Back Cover', tpl:17, slots:[{key:'photo', ar:0.93, printW:8.27, fade:'red-black', rect:[0.0,0.0,1.0,0.7602]}]}
+  back:         {label:'Back Cover', tpl:17, slots:[{key:'photo', ar:1.03, printW:8.27, fade:'dark', rect:[0.0,0.0,1.0,0.6889]}]}
 };
 
 const PK_FADE_LABELS = {
@@ -617,6 +617,7 @@ function initPicker(){
 
   $('pkPreset01').onclick=()=>pkLoadPreset(PK_ISSUE01_PRESET,'The Circuit 01');
   $('pkBlank').onclick=()=>{pk.pages=[];pk.selPageIdx=-1;pk.selSlotKey=null;pkRenderAll()};
+  $('pkIssueName').oninput=()=>pkRenderCanvas();
   $('pkImportBtn').onclick=()=>$('pkImportFile').click();
   $('pkImportFile').onchange=pkHandleImport;
 
@@ -851,28 +852,25 @@ function pkGetSheet(sheetIdx){
   return rec;
 }
 
-function pkGetTplSheet(sheetIdx){
-  let rec=pk.tplSheets.get(sheetIdx);
+function pkGetSheetByPrefix(map,prefix,sheetIdx){
+  const key=`${prefix}-${sheetIdx}`;
+  let rec=map.get(key);
   if(rec)return rec;
   const img=new Image();
   rec={img,loaded:false,failed:false};
   img.onload=()=>{rec.loaded=true;pkRenderCanvas()};
   img.onerror=()=>{rec.failed=true};
-  img.src=`tpl-${sheetIdx}.webp`;
-  pk.tplSheets.set(sheetIdx,rec);
+  img.src=`${key}.webp`;
+  map.set(key,rec);
   return rec;
 }
 
-function pkGetOvSheet(sheetIdx){
-  let rec=pk.ovSheets.get(sheetIdx);
-  if(rec)return rec;
-  const img=new Image();
-  rec={img,loaded:false,failed:false};
-  img.onload=()=>{rec.loaded=true;pkRenderCanvas()};
-  img.onerror=()=>{rec.failed=true};
-  img.src=`ov-${sheetIdx}.webp`;
-  pk.ovSheets.set(sheetIdx,rec);
-  return rec;
+function pkGetTplSheet(sheetIdx,prefix='tpl'){
+  return pkGetSheetByPrefix(pk.tplSheets,prefix,sheetIdx);
+}
+
+function pkGetOvSheet(sheetIdx,prefix='ov'){
+  return pkGetSheetByPrefix(pk.ovSheets,prefix,sheetIdx);
 }
 
 function pkSlotRect(slot,tplIdx){
@@ -1321,12 +1319,14 @@ function pkRenderCanvas(){
     ctx.fillStyle='#0d0a0b';
     ctx.fillRect(0,0,cssW,cssH);
 
-    // 1. Draw the full A4 template page from tpl-N.webp
+    // 1. Draw the full A4 template page from tpl-N.webp (or iss01-0.webp for 10-page / Issue 01 contents)
     const tplIdx=pkGetPageTplIndex(pg,pk.selSlotKey);
-    const sheetIdx=tplIdx>>2, tileIdx=tplIdx%4;
+    const useIss01Contents=pg.type==='contents'&&(pk.pages.length<=10||($('pkIssueName').value||'').includes('01'));
+    const sheetIdx=useIss01Contents?0:(tplIdx>>2);
+    const tileIdx=useIss01Contents?1:(tplIdx%4);
     const sx=(tileIdx%2)*1200, sy=Math.floor(tileIdx/2)*1697;
-    const trec=pkGetTplSheet(sheetIdx);
-    const orec=pkGetOvSheet(sheetIdx);
+    const trec=pkGetTplSheet(sheetIdx,useIss01Contents?'iss01':'tpl');
+    const orec=pkGetOvSheet(sheetIdx,useIss01Contents?'ov-iss01':'ov');
     if(trec.loaded){
       ctx.drawImage(trec.img,sx,sy,1200,1697,0,0,cssW,cssH);
     }else{
