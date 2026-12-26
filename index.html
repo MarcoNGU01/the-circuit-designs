@@ -304,9 +304,11 @@ addEventListener('keydown',e=>{if($('one').hidden||e.altKey||e.ctrlKey||e.metaKe
 // ---- routing
 const home=()=>!cur?'template':cur.r===3?'template':cur.r===1?'round-1':'designs';
 function route(){
-  const h=location.hash.slice(1),m=h.match(/^(.+?)(?:-(first|spare))?(?:-(\d+))?$/),d=m&&ALL.find(x=>x.id===m[1]);
+  const h=location.hash.slice(1);
+  let d=ALL.find(x=>x.id===h),v='',pg=0;
+  if(!d){const m=h.match(/^(.+?)(?:-(first|spare))?(?:-(\d+))?$/);d=m&&ALL.find(x=>x.id===m[1]);if(d){v=m[2]||'';pg=(+m[3]||1)-1}}
   if($('zoom').open)$('zoom').close();
-  if(d){if(d.r!==3&&d.r!==rd)build(d.r);return open(d,d.r===1&&d.full&&(m[2]!=='spare'||d.spare)?m[2]||'':'',(m[3]||1)-1)}
+  if(d){if(d.r!==3&&d.r!==rd)build(d.r);return open(d,d.r===1&&d.full&&(v!=='spare'||d.spare)?v:'',pg)}
   const tab=(h==='designs'||h==='round-1'||h==='report')?h:'template';
   if(tab==='designs'&&rd!==2){build(2);wallY=0}
   if(tab==='round-1'&&rd!==1){build(1);wallY=0}
