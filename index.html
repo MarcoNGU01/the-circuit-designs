@@ -255,11 +255,17 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
       <div class="pk-pages" id="pkPages"></div>
     </section>
 
-    <!-- Center column: Live Slot Preview & Crop Controls -->
-    <section class="pk-col" aria-label="Slot preview and crop controls">
+    <!-- Center column: Live Page & Slot Preview + Crop Controls -->
+    <section class="pk-col" aria-label="Page and slot preview">
       <div class="pk-col-hd">
-        <h2 id="pkSlotTitle">Select a slot</h2>
-        <span class="pk-col-sub" id="pkSlotSpec"></span>
+        <div>
+          <h2 id="pkSlotTitle">Select a slot</h2>
+          <span class="pk-col-sub" id="pkSlotSpec"></span>
+        </div>
+        <div class="set" id="pkViewMode" role="group" aria-label="Preview mode">
+          <button type="button" data-pkm="page" aria-pressed="true" style="padding:4px 10px;min-height:30px;font-size:13px">Page preview</button>
+          <button type="button" data-pkm="slot" aria-pressed="false" style="padding:4px 10px;min-height:30px;font-size:13px">Slot crop</button>
+        </div>
       </div>
       <div class="pk-stage-wrap">
         <div class="pk-stage-box" id="pkStageBox">
@@ -497,41 +503,41 @@ addEventListener('resize',()=>{if(cur)go(at,false);if(!$('picker').hidden&&pk.in
 
 /* ================= PHOTO PICKER (#picker) ================= */
 const PK_PAGE_DEFS = {
-  cover:        {label:'Cover', slots:[{key:'photo', ar:0.81, printW:8.27, fade:'red-black'}]},
-  contents:     {label:'Hello & Contents', slots:[{key:'photo', ar:1.8, printW:8.27, fade:'dark'}]},
-  events:       {label:'Event Log', slots:[
-                  {key:'photo', ar:1.9, printW:8.27, fade:'dark'},
-                  {key:'events.0.pics.0', ar:1.0, printW:2.29, fade:'framed'},
-                  {key:'events.1.pics.0', ar:1.5, printW:2.29, fade:'framed'},
-                  {key:'events.1.pics.1', ar:1.5, printW:2.29, fade:'framed'}
+  cover:        {label:'Cover', tpl:0, slots:[{key:'photo', ar:0.81, printW:8.27, fade:'red-black', rect:[0,0,1,0.87]}]},
+  contents:     {label:'Hello & Contents', tpl:1, slots:[{key:'photo', ar:1.8, printW:8.27, fade:'dark', rect:[0,0,1,0.36]}]},
+  events:       {label:'Event Log', tpl:2, slots:[
+                  {key:'photo', ar:1.9, printW:8.27, fade:'dark', rect:[0,0,1,0.36]},
+                  {key:'events.0.pics.0', ar:1.0, printW:2.29, fade:'framed', rect:[0.662,0.431,0.277,0.165]},
+                  {key:'events.1.pics.0', ar:1.5, printW:2.29, fade:'framed', rect:[0.662,0.630,0.277,0.115]},
+                  {key:'events.1.pics.1', ar:1.5, printW:2.29, fade:'framed', rect:[0.662,0.781,0.277,0.130]}
                 ]},
-  photos:       {label:'Photo Page', slots:[
-                  {key:'photo', ar:1.1, printW:8.27, fade:'dark'},
-                  {key:'strip.0', ar:1.52, printW:2.39, fade:'framed'},
-                  {key:'strip.1', ar:1.52, printW:2.39, fade:'framed'},
-                  {key:'strip.2', ar:1.52, printW:2.39, fade:'framed'}
+  photos:       {label:'Photo Page', tpl:3, slots:[
+                  {key:'photo', ar:1.1, printW:8.27, fade:'dark', rect:[0,0,1,0.68]},
+                  {key:'strip.0', ar:1.52, printW:2.39, fade:'framed', rect:[0.060,0.761,0.285,0.132]},
+                  {key:'strip.1', ar:1.52, printW:2.39, fade:'framed', rect:[0.358,0.761,0.285,0.132]},
+                  {key:'strip.2', ar:1.52, printW:2.39, fade:'framed', rect:[0.655,0.761,0.285,0.132]}
                 ]},
-  announcement: {label:'Big Announcement', slots:[]},
-  interview:    {label:'Team Interview', slots:[
-                  {key:'photo', ar:1.8, printW:8.27, fade:'left-bottom'},
-                  {key:'pic', ar:0.9, printW:2.29, fade:'framed'}
+  announcement: {label:'Big Announcement', tpl:4, slots:[]},
+  interview:    {label:'Team Interview', tpl:5, slots:[
+                  {key:'photo', ar:1.8, printW:8.27, fade:'left-bottom', rect:[0,0,1,0.35]},
+                  {key:'pic', ar:0.9, printW:2.29, fade:'framed', rect:[0.662,0.348,0.277,0.246]}
                 ]},
-  deepdive:     {label:'Project Deep Dive', slots:[{key:'art', ar:1.0, printW:5.56, fade:'cutout'}]},
-  committee:    {label:'Committee', slots:[{key:'photo', ar:1.8, printW:8.27, fade:'left-bottom'}]},
-  place:        {label:'Place Feature', slots:[
-                  {key:'photo', ar:1.1, printW:5.28, fade:'left-bottom'},
-                  {key:'pic', ar:0.65, printW:2.29, fade:'framed'}
+  deepdive:     {label:'Project Deep Dive', tpl:7, slots:[{key:'art', ar:1.0, printW:5.56, fade:'cutout', rect:[0.24,0.25,0.56,0.56]}]},
+  committee:    {label:'Committee', tpl:8, slots:[{key:'photo', ar:1.8, printW:8.27, fade:'left-bottom', rect:[0,0,1,0.31]}]},
+  place:        {label:'Place Feature', tpl:9, slots:[
+                  {key:'photo', ar:1.1, printW:5.28, fade:'left-bottom', rect:[0.361,0,0.639,0.44]},
+                  {key:'pic', ar:0.65, printW:2.29, fade:'framed', rect:[0.662,0.483,0.277,0.278]}
                 ]},
-  article:      {label:'Long Article', slots:[
-                  {key:'photo', ar:0.8, printW:4.04, fade:'framed'},
-                  {key:'photo2', ar:2.2, printW:8.27, fade:'framed'}
+  article:      {label:'Long Article', tpl:10, slots:[
+                  {key:'photo', ar:0.8, printW:4.04, fade:'framed', rect:[0.512,0,0.488,0.43]},
+                  {key:'photo2', ar:2.2, printW:8.27, fade:'framed', rect:[0,0,1,0.34], tpl:11}
                 ]},
-  profile:      {label:'Person Profile', slots:[{key:'photo', ar:0.40, printW:4.59, fade:'side'}]},
-  news:         {label:'Short News', slots:[{key:'photo', ar:1.9, printW:8.27, fade:'left-bottom'}]},
-  calendar:     {label:'Calendar', slots:[{key:'photo', ar:2.0, printW:8.27, fade:'left-bottom'}]},
-  partner:      {label:'Partner Page', slots:[{key:'photo', ar:2.5, printW:8.27, fade:'framed'}]},
-  join:         {label:'Join Us', slots:[{key:'photo', ar:0.40, printW:4.59, fade:'side'}]},
-  back:         {label:'Back Cover', slots:[{key:'photo', ar:0.93, printW:8.27, fade:'red-black'}]}
+  profile:      {label:'Person Profile', tpl:12, slots:[{key:'photo', ar:0.40, printW:4.59, fade:'side', rect:[0,0,0.556,0.98]}]},
+  news:         {label:'Short News', tpl:13, slots:[{key:'photo', ar:1.9, printW:8.27, fade:'left-bottom', rect:[0,0,1,0.37]}]},
+  calendar:     {label:'Calendar', tpl:14, slots:[{key:'photo', ar:2.0, printW:8.27, fade:'left-bottom', rect:[0,0,1,0.34]}]},
+  partner:      {label:'Partner Page', tpl:15, slots:[{key:'photo', ar:2.5, printW:8.27, fade:'framed', rect:[0,0.340,1,0.235]}]},
+  join:         {label:'Join Us', tpl:16, slots:[{key:'photo', ar:0.40, printW:4.59, fade:'side', rect:[0.444,0,0.556,0.98]}]},
+  back:         {label:'Back Cover', tpl:17, slots:[{key:'photo', ar:0.93, printW:8.27, fade:'red-black', rect:[0,0,1,0.76]}]}
 };
 
 const PK_FADE_LABELS = {
@@ -565,6 +571,8 @@ const pk = {
   photos: [],
   photoByKey: new Map(),
   sheets: new Map(),
+  tplSheets: new Map(),
+  viewMode: 'page',
   localSeq: 1,
   pages: [],
   selPageIdx: 0,
@@ -614,6 +622,11 @@ function initPicker(){
     pkRenderPages();
   };
   $('pkFade').onchange=()=>pkRenderCanvas();
+  $('pkViewMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    pk.viewMode=b.dataset.pkm;
+    $('pkViewMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pkm===pk.viewMode));
+    pkRenderCanvas();
+  });
   $('pkResetCrop').onclick=()=>{
     const a=pkGetActiveAssign();
     if(!a)return;
@@ -625,25 +638,56 @@ function initPicker(){
     pkRenderPages();
   };
 
-  // Canvas focal point interaction
+  // Canvas focal point & slot selection interaction
   const cv=$('pkCanvas');
-  const setFocalFromEvent=e=>{
-    const a=pkGetActiveAssign();
-    if(!a)return;
+  const setFocalFromEvent=(e,isDown)=>{
     const r=cv.getBoundingClientRect();
     if(!r.width||!r.height)return;
-    a.fx=pkClamp((e.clientX-r.left)/r.width);
-    a.fy=pkClamp((e.clientY-r.top)/r.height);
+    const nx=(e.clientX-r.left)/r.width;
+    const ny=(e.clientY-r.top)/r.height;
+    if(pk.viewMode==='page'){
+      const pg=pk.pages[pk.selPageIdx];
+      const def=pg&&PK_PAGE_DEFS[pg.type];
+      if(!def)return;
+      const curTpl=pkGetPageTplIndex(pg,pk.selSlotKey);
+      // On pointerdown, allow clicking any slot rect on the page to select it
+      if(isDown){
+        const visSlots=def.slots.filter(s=>(s.tpl??def.tpl)===curTpl);
+        // Prefer smaller/foreground slots first so framed side pics win over full-width headers
+        const hit=visSlots.slice().reverse().find(s=>{
+          const [rx,ry,rw,rh]=s.rect;
+          return nx>=rx&&nx<=rx+rw&&ny>=ry&&ny<=ry+rh;
+        });
+        if(hit&&hit.key!==pk.selSlotKey){
+          pk.selSlotKey=hit.key;
+          pkRenderPages();pkRenderCenter();
+          if($('pkSort').value==='fit')pkApplyFilters();else pkUpdateLibUsedStates();
+          return;
+        }
+      }
+      const slotDef=pkGetSlotDef(pk.selPageIdx,pk.selSlotKey);
+      const a=pkGetActiveAssign();
+      if(!slotDef||!a||!slotDef.rect)return;
+      const [rx,ry,rw,rh]=slotDef.rect;
+      a.fx=pkClamp((nx-rx)/rw);
+      a.fy=pkClamp((ny-ry)/rh);
+      pkRenderCenter();
+      pkUpdateMiniThumb(pk.selPageIdx,pk.selSlotKey);
+      return;
+    }
+    const a=pkGetActiveAssign();
+    if(!a)return;
+    a.fx=pkClamp(nx);
+    a.fy=pkClamp(ny);
     pkRenderCenter();
     pkUpdateMiniThumb(pk.selPageIdx,pk.selSlotKey);
   };
   cv.addEventListener('pointerdown',e=>{
-    if(!pkGetActiveAssign())return;
     pk.dragging=true;
     cv.setPointerCapture(e.pointerId);
-    setFocalFromEvent(e);
+    setFocalFromEvent(e,true);
   });
-  cv.addEventListener('pointermove',e=>{if(pk.dragging)setFocalFromEvent(e)});
+  cv.addEventListener('pointermove',e=>{if(pk.dragging)setFocalFromEvent(e,false)});
   cv.addEventListener('pointerup',e=>{if(pk.dragging){pk.dragging=false;try{cv.releasePointerCapture(e.pointerId)}catch(_){}}});
   cv.addEventListener('pointercancel',()=>{pk.dragging=false});
 
@@ -784,6 +828,27 @@ function pkGetSheet(sheetIdx){
   img.src=`lib-${sheetIdx}.webp`;
   pk.sheets.set(sheetIdx,rec);
   return rec;
+}
+
+function pkGetTplSheet(sheetIdx){
+  let rec=pk.tplSheets.get(sheetIdx);
+  if(rec)return rec;
+  const img=new Image();
+  rec={img,loaded:false,failed:false};
+  img.onload=()=>{rec.loaded=true;pkRenderCanvas()};
+  img.onerror=()=>{rec.failed=true};
+  img.src=`tpl-${sheetIdx}.webp`;
+  pk.tplSheets.set(sheetIdx,rec);
+  return rec;
+}
+
+function pkGetPageTplIndex(pg,slotKey){
+  if(!pg)return 0;
+  const def=PK_PAGE_DEFS[pg.type];
+  if(!def)return 0;
+  if(pg.type==='interview'&&/echo/i.test(pg.id||''))return 6;
+  const slot=slotKey&&def.slots.find(s=>s.key===slotKey);
+  return (slot&&slot.tpl!=null)?slot.tpl:def.tpl;
 }
 
 function pkDrawCropped(ctx,photo,destW,destH,fx,fy,zoom,onReady){
@@ -1012,7 +1077,10 @@ function pkRenderPages(){
 
     const slotsWrap=el('div','pk-slots');
     if(!def.slots.length){
-      slotsWrap.append(el('div','pk-slot-none','Graphic page \u2014 no photo slots'));
+      const none=el('div','pk-slot-none','Graphic page \u2014 click to preview');
+      none.style.cursor='pointer';
+      none.onclick=()=>{pk.selPageIdx=pIdx;pk.selSlotKey=null;pkRenderPages();pkRenderCenter()};
+      slotsWrap.append(none);
     }else{
       for(const s of def.slots){
         totalSlots++;
@@ -1091,19 +1159,17 @@ function pkRenderCenter(){
   const ph=pkResolvePhoto(a);
 
   if(!pg||!slotDef){
-    $('pkSlotTitle').textContent='Select a slot';
-    $('pkSlotSpec').textContent='';
-    $('pkCanvas').hidden=true;
-    $('pkEmptyStage').hidden=false;
-    $('pkEmptyStage').textContent='Add or select a page slot on the left to preview and crop photos.';
+    $('pkSlotTitle').textContent=pg?`${pg.id} \u00b7 ${PK_PAGE_DEFS[pg.type]?.label||pg.type}`:'Select a slot';
+    $('pkSlotSpec').textContent=pg?'Graphic page \u2014 no photo slots':'';
     $('pkZoom').disabled=true;
     $('pkResetCrop').disabled=true;
-    $('pkRoName').textContent='No slot selected';
+    $('pkRoName').textContent=pg?'Graphic page (no photo slots)':'No slot selected';
     $('pkRoBadges').textContent='';
-    $('pkRoEvent').textContent='';
+    $('pkRoEvent').textContent=pg?'Previewing the full A4 template layout.':'';
     $('pkRoDpi').textContent='';
     $('pkTuple').textContent='\u2014';
     $('pkCopyOne').disabled=true;
+    pkRenderCanvas();
     return;
   }
 
@@ -1111,9 +1177,6 @@ function pkRenderCenter(){
   $('pkSlotSpec').textContent=`${slotDef.ar}:1 \u00b7 ${slotDef.printW}" print \u00b7 ${PK_FADE_LABELS[slotDef.fade]}`;
 
   if(!a){
-    $('pkCanvas').hidden=true;
-    $('pkEmptyStage').hidden=false;
-    $('pkEmptyStage').textContent='Click any photo in the library on the right to assign it to this slot.';
     $('pkZoom').value='1';
     $('pkZoom').disabled=true;
     $('pkZoomOut').textContent='1.0\u00d7';
@@ -1124,6 +1187,7 @@ function pkRenderCenter(){
     $('pkRoDpi').textContent='';
     $('pkTuple').textContent='\u2014';
     $('pkCopyOne').disabled=true;
+    pkRenderCanvas();
     return;
   }
 
@@ -1158,12 +1222,110 @@ function pkRenderCenter(){
 }
 
 function pkRenderCanvas(){
+  const pg=pk.pages[pk.selPageIdx];
   const slotDef=pkGetSlotDef(pk.selPageIdx,pk.selSlotKey);
   const a=pkGetActiveAssign();
   const ph=pkResolvePhoto(a);
   const cv=$('pkCanvas');
 
-  if(!slotDef||!a){cv.hidden=true;return}
+  if(!pg){
+    cv.hidden=true;
+    $('pkEmptyStage').hidden=false;
+    $('pkEmptyStage').textContent='Add or select a page on the left to preview it.';
+    return;
+  }
+
+  // ---- Full A4 Page Preview mode (composites assigned photos onto the real template page!)
+  if(pk.viewMode==='page'){
+    $('pkEmptyStage').hidden=true;
+    cv.hidden=false;
+
+    const pageAR=1200/1697;
+    const maxW=Math.min(440,Math.max(240,$('pkStageBox').clientWidth-26));
+    const maxH=540;
+    let cssH=maxH, cssW=maxH*pageAR;
+    if(cssW>maxW){cssW=maxW;cssH=maxW/pageAR}
+    cssW=Math.round(cssW);cssH=Math.round(cssH);
+
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.style.width=cssW+'px';
+    cv.style.height=cssH+'px';
+    cv.width=Math.round(cssW*dpr);
+    cv.height=Math.round(cssH*dpr);
+
+    const ctx=cv.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle='#0d0a0b';
+    ctx.fillRect(0,0,cssW,cssH);
+
+    // 1. Draw the full A4 template page from tpl-N.webp
+    const tplIdx=pkGetPageTplIndex(pg,pk.selSlotKey);
+    const sheetIdx=tplIdx>>2, tileIdx=tplIdx%4;
+    const trec=pkGetTplSheet(sheetIdx);
+    if(trec.loaded){
+      const sx=(tileIdx%2)*1200, sy=Math.floor(tileIdx/2)*1697;
+      ctx.drawImage(trec.img,sx,sy,1200,1697,0,0,cssW,cssH);
+    }else{
+      ctx.fillStyle='#c5b9ba';ctx.font='13px Inter,system-ui,sans-serif';ctx.textAlign='center';
+      ctx.fillText('Loading page preview\u2026',cssW/2,cssH/2);
+    }
+
+    // 2. Composite every assigned photo belonging to this template page onto its slot rect
+    const def=PK_PAGE_DEFS[pg.type];
+    const visSlots=(def?def.slots:[]).filter(s=>(s.tpl??def.tpl)===tplIdx&&s.rect);
+    for(const s of visSlots){
+      const [rx,ry,rw,rh]=s.rect;
+      const x=rx*cssW, y=ry*cssH, w=rw*cssW, h=rh*cssH;
+      const sa=pg.slots[s.key];
+      const sph=pkResolvePhoto(sa);
+      if(sa&&sph){
+        ctx.save();
+        ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+        ctx.translate(x,y);
+        const crop=pkDrawCropped(ctx,sph,w,h,sa.fx,sa.fy,sa.zoom||1,()=>pkRenderCanvas());
+        if(crop&&$('pkFade').checked){
+          pkDrawFadeOverlay(ctx,w,h,s.fade);
+        }
+        // Focal-point ring on the active slot
+        if(crop&&s.key===pk.selSlotKey){
+          const px=((sa.fx*crop.sw-crop.cx)/crop.cw)*w;
+          const py=((sa.fy*crop.sh-crop.cy)/crop.ch)*h;
+          ctx.strokeStyle='rgba(0,0,0,0.75)';ctx.lineWidth=3;
+          ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.stroke();
+          ctx.strokeStyle='#e31a1a';ctx.lineWidth=1.8;
+          ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.stroke();
+          ctx.fillStyle='#ff6b63';
+          ctx.beginPath();ctx.arc(px,py,2,0,Math.PI*2);ctx.fill();
+        }
+        ctx.restore();
+      }
+      // Draw slot outline + label (solid red for active slot, subtle dashed for other slots)
+      const isAct=s.key===pk.selSlotKey;
+      ctx.save();
+      ctx.strokeStyle=isAct?'#e31a1a':'rgba(255,255,255,0.42)';
+      ctx.lineWidth=isAct?2.2:1;
+      if(!isAct)ctx.setLineDash([4,4]);
+      ctx.strokeRect(x+1,y+1,w-2,h-2);
+      ctx.setLineDash([]);
+      const lbl=s.key+(sa?'':' (empty)');
+      ctx.font='600 10px Inter,system-ui,sans-serif';
+      const tw=ctx.measureText(lbl).width+10;
+      ctx.fillStyle=isAct?'rgba(227,26,26,0.92)':'rgba(13,10,11,0.82)';
+      ctx.fillRect(x+4,y+4,Math.min(tw,w-8),16);
+      ctx.fillStyle='#fff';
+      ctx.fillText(lbl,x+9,y+15);
+      ctx.restore();
+    }
+    return;
+  }
+
+  // ---- Slot Crop close-up mode
+  if(!slotDef||!a){
+    cv.hidden=true;
+    $('pkEmptyStage').hidden=false;
+    $('pkEmptyStage').textContent=!slotDef?'This page has no photo slots.':'Click any photo in the library on the right to assign it to this slot.';
+    return;
+  }
   if(!ph){
     cv.hidden=true;
     $('pkEmptyStage').hidden=false;
