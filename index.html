@@ -73,6 +73,12 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
 .pk-btn-sm{padding:4px 8px;font-size:13px;min-height:28px}
 .pk-status{font-size:13px;color:var(--soft)}
 .pk-status.warn{color:#f5a623}
+.pk-save-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pk-save-status{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+.pk-save-status.saved{color:#8ad4a5}
+.pk-save-status.dirty{color:#f5a623}
+.pk-sum-warn{color:#f5a623}
+.pk-sum-low{color:#ff6b63}
 .pk-grid3{display:grid;grid-template-columns:300px minmax(360px,1.02fr) minmax(380px,1.28fr);gap:16px;align-items:start}
 .pk-col{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
 .pk-col-hd{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#140f11}
@@ -88,6 +94,9 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
 .pk-ptype{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--redtext);white-space:nowrap}
 .pk-x{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;color:var(--soft);font-size:16px;line-height:1}
 .pk-x:hover{color:#fff;background:#3a1919}
+.pk-mv{width:20px;height:24px;font-size:12px}
+.pk-mv:hover:not(:disabled){color:#fff;background:#2b2021}
+.pk-mv:disabled{opacity:.3;cursor:default}
 .pk-slots{display:flex;flex-direction:column}
 .pk-slot{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:7px 8px;border-top:1px solid #23191b;text-align:left;width:100%;transition:background-color .1s}
 .pk-slot:first-child{border-top:0}
@@ -124,6 +133,8 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
 .pk-pill-int{color:#f8b84e;border-color:#7d5616;background:#2f2009}
 .pk-pill-pub{color:#8ad4a5;border-color:#266b41;background:#11291b}
 .pk-pill-loc{color:#9ab8ff;border-color:#2f4c8a;background:#121e38}
+.pk-pill-hd{color:#7ef0c2;border-color:#1f7a58;background:#0e2c21}
+.pk-pill-hd-load{color:var(--soft);border-color:var(--line);background:#1b1517}
 .pk-code{display:flex;align-items:center;gap:8px;background:#0a0809;border:1px solid #2f2324;padding:6px 8px;font:400 12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;color:#f5d7d6;overflow-x:auto}
 .pk-code code{flex:1;white-space:nowrap}
 .pk-export-bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-top:1px solid var(--line);background:#140f11}
@@ -235,7 +246,11 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
       <input id="pkIssueName" class="pk-input" type="text" value="The Circuit 01" style="width:200px">
       <span class="pk-status" id="pkSummary"></span>
     </div>
-    <div class="pk-status" id="pkLibStatus">Loading photo library&hellip;</div>
+    <div class="pk-save-wrap">
+      <span class="pk-save-status" id="pkSaveStatus"></span>
+      <button class="pk-btn pk-btn-red" id="pkSaveBtn" type="button" title="Save draft to browser storage (Ctrl+S)">Save</button>
+      <div class="pk-status" id="pkLibStatus">Loading photo library&hellip;</div>
+    </div>
   </div>
 
   <div class="pk-grid3">
@@ -555,17 +570,19 @@ const PK_FADE_LABELS = {
   'cutout':'cutout'
 };
 
+const PK_STORAGE_KEY = 'the_circuit_picker_v1';
+
 const PK_ISSUE01_PRESET = [
-  {id:'cover', type:'cover'},
-  {id:'contents', type:'contents'},
-  {id:'events-1', type:'events'},
-  {id:'events-2', type:'events'},
-  {id:'announcement', type:'announcement'},
-  {id:'cora', type:'interview'},
-  {id:'echo', type:'interview'},
-  {id:'manufaco', type:'committee'},
-  {id:'attic', type:'place'},
-  {id:'back', type:'back'}
+  {id:'cover', type:'cover', iss01Slide:0},
+  {id:'contents', type:'contents', iss01Slide:1},
+  {id:'events-1', type:'events', iss01Slide:2},
+  {id:'events-2', type:'events', iss01Slide:3, slotKeys:['photo','events.0.pics.0','events.1.pics.0']},
+  {id:'announcement', type:'announcement', iss01Slide:4},
+  {id:'cora', type:'interview', iss01Slide:5},
+  {id:'echo', type:'interview', iss01Slide:6},
+  {id:'manufaco', type:'committee', iss01Slide:7},
+  {id:'attic', type:'place', iss01Slide:8},
+  {id:'back', type:'back', iss01Slide:9}
 ];
 
 const pk = {
@@ -577,8 +594,10 @@ const pk = {
   photos: [],
   photoByKey: new Map(),
   sheets: new Map(),
+  hiCache: new Map(),
   tplSheets: new Map(),
   ovSheets: new Map(),
+  iss01Rects: null,
   viewMode: 'page',
   localSeq: 1,
   pages: [],
@@ -587,6 +606,8 @@ const pk = {
   filtered: [],
   visibleCount: 60,
   dragging: false,
+  dirty: false,
+  savedAt: null,
   io: null
 };
 
@@ -612,12 +633,30 @@ function initPicker(){
     pk.pages.push({id,type:t,slots:{}});
     const def=PK_PAGE_DEFS[t];
     if(def.slots.length){pk.selPageIdx=pk.pages.length-1;pk.selSlotKey=def.slots[0].key}
+    pkMarkDirty();
     pkRenderAll();
   };
 
-  $('pkPreset01').onclick=()=>pkLoadPreset(PK_ISSUE01_PRESET,'The Circuit 01');
-  $('pkBlank').onclick=()=>{pk.pages=[];pk.selPageIdx=-1;pk.selSlotKey=null;pkRenderAll()};
-  $('pkIssueName').oninput=()=>pkRenderCanvas();
+  $('pkSaveBtn').onclick=pkSaveState;
+  addEventListener('keydown',e=>{
+    if($('picker').hidden)return;
+    if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='s'){
+      e.preventDefault();
+      pkSaveState();
+    }
+  });
+
+  $('pkPreset01').onclick=()=>{
+    if(pk.dirty&&!confirm('You have unsaved changes. Replace the current issue with the Issue 01 preset?'))return;
+    pkLoadPreset(PK_ISSUE01_PRESET,'The Circuit 01');
+  };
+  $('pkBlank').onclick=()=>{
+    if(pk.dirty&&!confirm('You have unsaved changes. Clear all pages and start a blank issue?'))return;
+    pk.pages=[];pk.selPageIdx=-1;pk.selSlotKey=null;
+    pkMarkDirty();
+    pkRenderAll();
+  };
+  $('pkIssueName').oninput=()=>{pkMarkDirty();pkRenderCanvas()};
   $('pkImportBtn').onclick=()=>$('pkImportFile').click();
   $('pkImportFile').onchange=pkHandleImport;
 
@@ -626,6 +665,7 @@ function initPicker(){
     if(!a)return;
     a.zoom=+$('pkZoom').value;
     $('pkZoomOut').textContent=a.zoom.toFixed(2).replace(/\.00$/,'.0')+'\u00d7';
+    pkMarkDirty();
     pkRenderCenter();
     pkRenderPages();
   };
@@ -643,6 +683,7 @@ function initPicker(){
     a.fy=ph&&Array.isArray(ph.faces)?pkClamp(ph.faces[1]):0.5;
     a.zoom=1.0;
     a.rot=0;a.flipH=false;a.flipV=false;
+    pkMarkDirty();
     pkRenderCenter();
     pkRenderPages();
   };
@@ -650,6 +691,7 @@ function initPicker(){
     const a=pkGetActiveAssign();
     if(!a)return;
     fn(a);
+    pkMarkDirty();
     pkRenderCenter();
     pkRenderPages();
   };
@@ -669,13 +711,14 @@ function initPicker(){
       const pg=pk.pages[pk.selPageIdx];
       const def=pg&&PK_PAGE_DEFS[pg.type];
       if(!def)return;
+      const useIss01=pg.iss01Slide!=null;
       const curTpl=pkGetPageTplIndex(pg,pk.selSlotKey);
       // On pointerdown, allow clicking any slot rect on the page to select it
       if(isDown){
-        const visSlots=def.slots.filter(s=>(s.tpl??def.tpl)===curTpl);
+        const visSlots=pkGetPageSlots(pg).filter(s=>useIss01?!!pkSlotRect(pg,s,curTpl):((s.tpl??def.tpl)===curTpl&&!!s.rect));
         // Prefer smaller/foreground slots first so framed side pics win over full-width headers
         const hit=visSlots.slice().reverse().find(s=>{
-          const [rx,ry,rw,rh]=pkSlotRect(s,curTpl);
+          const [rx,ry,rw,rh]=pkSlotRect(pg,s,curTpl);
           return nx>=rx&&nx<=rx+rw&&ny>=ry&&ny<=ry+rh;
         });
         if(hit&&hit.key!==pk.selSlotKey){
@@ -687,10 +730,12 @@ function initPicker(){
       }
       const slotDef=pkGetSlotDef(pk.selPageIdx,pk.selSlotKey);
       const a=pkGetActiveAssign();
-      if(!slotDef||!a||!slotDef.rect)return;
-      const [rx,ry,rw,rh]=pkSlotRect(slotDef,curTpl);
+      const sRect=slotDef&&pkSlotRect(pg,slotDef,curTpl);
+      if(!slotDef||!a||!sRect)return;
+      const [rx,ry,rw,rh]=sRect;
       a.fx=pkClamp((nx-rx)/rw);
       a.fy=pkClamp((ny-ry)/rh);
+      pkMarkDirty();
       pkRenderCenter();
       pkUpdateMiniThumb(pk.selPageIdx,pk.selSlotKey);
       return;
@@ -699,6 +744,7 @@ function initPicker(){
     if(!a)return;
     a.fx=pkClamp(nx);
     a.fy=pkClamp(ny);
+    pkMarkDirty();
     pkRenderCenter();
     pkUpdateMiniThumb(pk.selPageIdx,pk.selSlotKey);
   };
@@ -751,7 +797,10 @@ function initPicker(){
     }
   },{root:$('pkLibWrap'),rootMargin:'180px'});
 
-  pkLoadPreset(PK_ISSUE01_PRESET,'The Circuit 01');
+  if(!pkLoadSavedState()){
+    pkLoadPreset(PK_ISSUE01_PRESET,'The Circuit 01',true);
+  }
+  pkFetchIss01Rects();
   pkFetchLibrary();
 }
 
@@ -759,17 +808,152 @@ const pkClamp=v=>Math.max(0,Math.min(1,v));
 const pkFmtNum=v=>Number(v).toFixed(2);
 const pkFmtZoom=z=>{const n=+Number(z).toFixed(2);return Number.isInteger(n)?n.toFixed(1):String(n)};
 
-function pkLoadPreset(list,issueName){
+function pkUpdateSaveStatus(){
+  const st=$('pkSaveStatus');
+  if(!st)return;
+  if(pk.dirty){
+    st.textContent='Unsaved changes';
+    st.className='pk-save-status dirty';
+  }else if(pk.savedAt){
+    const d=new Date(pk.savedAt);
+    const hh=String(d.getHours()).padStart(2,'0');
+    const mm=String(d.getMinutes()).padStart(2,'0');
+    st.textContent=`Saved ${hh}:${mm}`;
+    st.className='pk-save-status saved';
+  }else{
+    st.textContent='';
+    st.className='pk-save-status';
+  }
+}
+
+function pkMarkDirty(){
+  pk.dirty=true;
+  pkUpdateSaveStatus();
+}
+
+function pkSaveState(){
+  const savedAt=new Date().toISOString();
+  const payload={
+    v:1,
+    savedAt,
+    issue:$('pkIssueName').value.trim()||'The Circuit',
+    pages:pk.pages.map(pg=>{
+      const slots={};
+      for(const [k,a] of Object.entries(pg.slots)){
+        const s={
+          name:a.name,
+          kept_file:a.kept_file||null,
+          fx:+Number(a.fx).toFixed(3),
+          fy:+Number(a.fy).toFixed(3),
+          zoom:+Number(a.zoom||1).toFixed(2),
+          rot:a.rot||0,
+          flipH:!!a.flipH,
+          flipV:!!a.flipV
+        };
+        if(a._photoId!=null&&!String(a._photoId).startsWith('local-'))s._photoId=a._photoId;
+        slots[k]=s;
+      }
+      const p={id:pg.id,type:pg.type,slots};
+      if(pg.iss01Slide!=null)p.iss01Slide=pg.iss01Slide;
+      if(Array.isArray(pg.slotKeys))p.slotKeys=pg.slotKeys.slice();
+      return p;
+    }),
+    selPageIdx:pk.selPageIdx,
+    selSlotKey:pk.selSlotKey,
+    viewMode:pk.viewMode,
+    fade:$('pkFade').checked
+  };
+  try{
+    localStorage.setItem(PK_STORAGE_KEY,JSON.stringify(payload));
+    pk.savedAt=savedAt;
+    pk.dirty=false;
+    pkUpdateSaveStatus();
+  }catch(err){
+    const st=$('pkSaveStatus');
+    if(st){st.textContent='Save failed (storage full?)';st.className='pk-save-status dirty'}
+  }
+}
+
+function pkLoadSavedState(){
+  try{
+    const raw=localStorage.getItem(PK_STORAGE_KEY);
+    if(!raw)return false;
+    const data=JSON.parse(raw);
+    if(!data||data.v!==1||!Array.isArray(data.pages))return false;
+    if(data.issue)$('pkIssueName').value=String(data.issue);
+    pk.pages=data.pages.map(p=>{
+      const type=PK_PAGE_DEFS[p.type]?p.type:'cover';
+      const slots={};
+      if(p.slots&&typeof p.slots==='object'){
+        for(const [k,v] of Object.entries(p.slots)){
+          if(!v||!v.name)continue;
+          const rec={
+            name:String(v.name),
+            kept_file:v.kept_file||null,
+            fx:typeof v.fx==='number'?pkClamp(v.fx):0.5,
+            fy:typeof v.fy==='number'?pkClamp(v.fy):0.5,
+            zoom:typeof v.zoom==='number'?Math.max(1,Math.min(2.5,v.zoom)):1.0,
+            rot:typeof v.rot==='number'?((v.rot%360)+360)%360:0,
+            flipH:!!v.flipH,
+            flipV:!!v.flipV
+          };
+          if(v._photoId!=null)rec._photoId=v._photoId;
+          slots[k]=rec;
+        }
+      }
+      const pg={id:String(p.id||type),type,slots};
+      if(typeof p.iss01Slide==='number')pg.iss01Slide=p.iss01Slide;
+      if(Array.isArray(p.slotKeys))pg.slotKeys=p.slotKeys.slice();
+      return pg;
+    });
+    pk.viewMode=data.viewMode==='slot'?'slot':'page';
+    $('pkViewMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pkm===pk.viewMode));
+    if(typeof data.fade==='boolean')$('pkFade').checked=data.fade;
+    if(typeof data.selPageIdx==='number'&&data.selPageIdx>=0&&data.selPageIdx<pk.pages.length){
+      pk.selPageIdx=data.selPageIdx;
+      const pSlots=pkGetPageSlots(pk.pages[pk.selPageIdx]);
+      if(data.selSlotKey&&pSlots.some(s=>s.key===data.selSlotKey))pk.selSlotKey=data.selSlotKey;
+      else pk.selSlotKey=pSlots.length?pSlots[0].key:null;
+    }else{
+      pkSelectFirstSlot();
+    }
+    pk.savedAt=data.savedAt||null;
+    pk.dirty=false;
+    pkUpdateSaveStatus();
+    pkRenderAll();
+    return true;
+  }catch(_){
+    return false;
+  }
+}
+
+function pkGetPageSlots(pg){
+  if(!pg)return [];
+  const def=PK_PAGE_DEFS[pg.type];
+  if(!def)return [];
+  if(Array.isArray(pg.slotKeys)&&pg.slotKeys.length){
+    return def.slots.filter(s=>pg.slotKeys.includes(s.key));
+  }
+  return def.slots;
+}
+
+function pkLoadPreset(list,issueName,silent){
   if(issueName)$('pkIssueName').value=issueName;
-  pk.pages=list.map(p=>({id:p.id,type:p.type,slots:{}}));
+  pk.pages=list.map(p=>{
+    const pg={id:p.id,type:p.type,slots:{}};
+    if(p.iss01Slide!=null)pg.iss01Slide=p.iss01Slide;
+    if(Array.isArray(p.slotKeys))pg.slotKeys=p.slotKeys.slice();
+    return pg;
+  });
   pkSelectFirstSlot();
+  if(!silent)pkMarkDirty();
   pkRenderAll();
 }
 
 function pkSelectFirstSlot(){
   for(let i=0;i<pk.pages.length;i++){
-    const def=PK_PAGE_DEFS[pk.pages[i].type];
-    if(def&&def.slots.length){pk.selPageIdx=i;pk.selSlotKey=def.slots[0].key;return}
+    const slots=pkGetPageSlots(pk.pages[i]);
+    if(slots.length){pk.selPageIdx=i;pk.selSlotKey=slots[0].key;return}
   }
   pk.selPageIdx=-1;pk.selSlotKey=null;
 }
@@ -777,8 +961,7 @@ function pkSelectFirstSlot(){
 function pkGetSlotDef(pageIdx,slotKey){
   const pg=pk.pages[pageIdx];
   if(!pg)return null;
-  const def=PK_PAGE_DEFS[pg.type];
-  return def?def.slots.find(s=>s.key===slotKey)||null:null;
+  return pkGetPageSlots(pg).find(s=>s.key===slotKey)||null;
 }
 
 function pkGetActiveAssign(){
@@ -852,6 +1035,19 @@ function pkGetSheet(sheetIdx){
   return rec;
 }
 
+function pkGetHiImg(photo){
+  if(!photo||photo._img||photo.id==null)return null;
+  let rec=pk.hiCache.get(photo.id);
+  if(rec)return rec;
+  const img=new Image();
+  rec={img,loaded:false,failed:false};
+  img.onload=()=>{rec.loaded=true;pkRenderCenter()};
+  img.onerror=()=>{rec.failed=true;pkRenderCenter()};
+  img.src=`hi/${encodeURIComponent(photo.id)}.webp`;
+  pk.hiCache.set(photo.id,rec);
+  return rec;
+}
+
 function pkGetSheetByPrefix(map,prefix,sheetIdx){
   const key=`${prefix}-${sheetIdx}`;
   let rec=map.get(key);
@@ -873,7 +1069,22 @@ function pkGetOvSheet(sheetIdx,prefix='ov'){
   return pkGetSheetByPrefix(pk.ovSheets,prefix,sheetIdx);
 }
 
-function pkSlotRect(slot,tplIdx){
+function pkSlotRect(pg,slot,tplIdx){
+  if(pg&&pg.iss01Slide!=null&&pk.iss01Rects){
+    const rmap=pk.iss01Rects;
+    const entry=Array.isArray(rmap)
+      ?rmap[pg.iss01Slide]
+      :(rmap[String(pg.iss01Slide)]||rmap[pg.iss01Slide]||rmap[pg.id]);
+    if(entry){
+      if(Array.isArray(entry)){
+        const idx=pkGetPageSlots(pg).findIndex(s=>s.key===slot.key);
+        if(idx>=0&&Array.isArray(entry[idx])&&entry[idx].length===4)return entry[idx];
+      }else if(typeof entry==='object'){
+        const r=entry[slot.key];
+        if(Array.isArray(r)&&r.length===4)return r;
+      }
+    }
+  }
   return (tplIdx===6&&slot.echoRect)?slot.echoRect:slot.rect;
 }
 
@@ -886,12 +1097,17 @@ function pkGetPageTplIndex(pg,slotKey){
   return (slot&&slot.tpl!=null)?slot.tpl:def.tpl;
 }
 
-function pkDrawCropped(ctx,photo,destW,destH,fx,fy,zoom,onReady,xf){
+function pkDrawCropped(ctx,photo,destW,destH,fx,fy,zoom,onReady,xf,useHi){
   let img,sx0=0,sy0=0,sw,sh;
+  const hiRec=(useHi&&!photo._img&&photo.id!=null)?pkGetHiImg(photo):null;
   if(photo._img){
     img=photo._img;
     sw=img.naturalWidth||photo.w;
     sh=img.naturalHeight||photo.h;
+  }else if(hiRec&&hiRec.loaded&&hiRec.img.naturalWidth&&hiRec.img.naturalHeight){
+    img=hiRec.img;
+    sw=img.naturalWidth;
+    sh=img.naturalHeight;
   }else if(Array.isArray(photo.tile)){
     const [sheet,col,row,tw,th]=photo.tile;
     const rec=pkGetSheet(sheet);
@@ -1004,6 +1220,18 @@ function pkUpdateMiniThumb(pageIdx,slotKey){
   pkDrawSlotMini(cvEl,pg.slots[slotKey],pkGetSlotDef(pageIdx,slotKey));
 }
 
+async function pkFetchIss01Rects(){
+  try{
+    const res=await fetch('iss01-rects.json',{cache:'no-cache'});
+    if(!res.ok)return;
+    const data=await res.json();
+    if(data&&typeof data==='object'){
+      pk.iss01Rects=data;
+      pkRenderCanvas();
+    }
+  }catch(_){}
+}
+
 async function pkFetchLibrary(){
   const st=$('pkLibStatus');
   try{
@@ -1094,11 +1322,23 @@ function pkRenderAll(){
 
 function pkRenderPages(){
   const box=$('pkPages');
-  let totalSlots=0, filledSlots=0;
+  let totalSlots=0, filledSlots=0, lowResCount=0, internalCount=0;
   const frag=document.createDocumentFragment();
 
+  const movePage=(pIdx,dir)=>{
+    const target=pIdx+dir;
+    if(target<0||target>=pk.pages.length)return;
+    const tmp=pk.pages[pIdx];
+    pk.pages[pIdx]=pk.pages[target];
+    pk.pages[target]=tmp;
+    if(pk.selPageIdx===pIdx)pk.selPageIdx=target;
+    else if(pk.selPageIdx===target)pk.selPageIdx=pIdx;
+    pkMarkDirty();
+    pkRenderAll();
+  };
+
   pk.pages.forEach((pg,pIdx)=>{
-    const def=PK_PAGE_DEFS[pg.type]||{label:pg.type,slots:[]};
+    const slots=pkGetPageSlots(pg);
     const card=el('div','pk-page');
     const hd=el('div','pk-page-hd');
     hd.append(el('span','pk-pnum',String(pIdx+1).padStart(2,'0')));
@@ -1107,8 +1347,22 @@ function pkRenderPages(){
     idInp.type='text';
     idInp.value=pg.id;
     idInp.setAttribute('aria-label',`Page ${pIdx+1} ID`);
-    idInp.onchange=()=>{pg.id=idInp.value.trim()||pg.type;if(pIdx===pk.selPageIdx)pkRenderCenter()};
+    idInp.onchange=()=>{pg.id=idInp.value.trim()||pg.type;pkMarkDirty();if(pIdx===pk.selPageIdx)pkRenderCenter()};
     hd.append(idInp,el('span','pk-ptype',pg.type));
+
+    const up=el('button','pk-x pk-mv','\u2191');
+    up.type='button';
+    up.title='Move page up';
+    up.setAttribute('aria-label',`Move page ${pg.id} up`);
+    up.disabled=pIdx===0;
+    up.onclick=()=>movePage(pIdx,-1);
+
+    const dn=el('button','pk-x pk-mv','\u2193');
+    dn.type='button';
+    dn.title='Move page down';
+    dn.setAttribute('aria-label',`Move page ${pg.id} down`);
+    dn.disabled=pIdx===pk.pages.length-1;
+    dn.onclick=()=>movePage(pIdx,1);
 
     const rm=el('button','pk-x','\u00d7');
     rm.type='button';
@@ -1118,19 +1372,20 @@ function pkRenderPages(){
       pk.pages.splice(pIdx,1);
       if(pk.selPageIdx===pIdx)pkSelectFirstSlot();
       else if(pk.selPageIdx>pIdx)pk.selPageIdx--;
+      pkMarkDirty();
       pkRenderAll();
     };
-    hd.append(rm);
+    hd.append(up,dn,rm);
     card.append(hd);
 
     const slotsWrap=el('div','pk-slots');
-    if(!def.slots.length){
+    if(!slots.length){
       const none=el('div','pk-slot-none','Graphic page \u2014 click to preview');
       none.style.cursor='pointer';
       none.onclick=()=>{pk.selPageIdx=pIdx;pk.selSlotKey=null;pkRenderPages();pkRenderCenter()};
       slotsWrap.append(none);
     }else{
-      for(const s of def.slots){
+      for(const s of slots){
         totalSlots++;
         const a=pg.slots[s.key];
         if(a)filledSlots++;
@@ -1168,6 +1423,8 @@ function pkRenderPages(){
         if(a){
           const ph=pkResolvePhoto(a);
           const dpi=pkComputeDpi(ph,s,a.zoom,a.rot);
+          if(dpi!=null&&dpi<110)lowResCount++;
+          if(ph&&ph.vis==='Internal')internalCount++;
           const badge=el('span','pk-dpi '+pkDpiClass(dpi),dpi!=null?`${dpi}`:'?');
           badge.title=pkDpiLabel(dpi);
           row.append(badge);
@@ -1179,6 +1436,7 @@ function pkRenderPages(){
           clr.onclick=e=>{
             e.stopPropagation();
             delete pg.slots[s.key];
+            pkMarkDirty();
             pkRenderAll();
           };
           row.append(clr);
@@ -1196,8 +1454,23 @@ function pkRenderPages(){
     frag.append(el('div','pk-empty-lib','No pages yet. Choose a preset or use + Add page above.'));
   }
   box.replaceChildren(frag);
-  $('pkPageCount').textContent=`${pk.pages.length} page${pk.pages.length===1?'':'s'}`;
-  $('pkSummary').textContent=`${filledSlots} / ${totalSlots} slots filled`;
+  const nPages=pk.pages.length;
+  const parity=nPages%2===0?'even':'odd';
+  $('pkPageCount').textContent=`${nPages} page${nPages===1?'':'s'} \u00b7 ${parity}`;
+
+  const sumEl=$('pkSummary');
+  sumEl.replaceChildren();
+  sumEl.append(document.createTextNode(`${filledSlots} / ${totalSlots} slots \u00b7 ${nPages} page${nPages===1?'':'s'} \u00b7 `));
+  const parSpan=el('span',nPages>0&&nPages%2!==0?'pk-sum-warn':'',parity);
+  if(nPages>0&&nPages%2!==0)parSpan.title='Print booklets need an even page count';
+  sumEl.append(parSpan);
+  if(lowResCount>0){
+    sumEl.append(document.createTextNode(' \u00b7 '),el('span','pk-sum-low',`\u26a0 ${lowResCount} low-res`));
+  }
+  if(internalCount>0){
+    const intSpan=el('span','pk-sum-warn',`\u26a0 ${internalCount} Internal (verify consent)`);
+    sumEl.append(document.createTextNode(' \u00b7 '),intSpan);
+  }
 }
 
 function pkRenderCenter(){
@@ -1263,10 +1536,18 @@ function pkRenderCenter(){
     const vClass=vis==='Internal'?'pk-pill-int':vis==='Local'?'pk-pill-loc':'pk-pill-pub';
     const vLabel=vis==='Internal'?'\u26a0 Internal':vis;
     bWrap.append(el('span','pk-pill '+vClass,vLabel));
+    if(!ph._img&&ph.id!=null){
+      const hi=pkGetHiImg(ph);
+      if(hi&&hi.loaded)bWrap.append(el('span','pk-pill pk-pill-hd','HD'));
+      else if(hi&&!hi.failed)bWrap.append(el('span','pk-pill pk-pill-hd-load','Loading HD\u2026'));
+    }
     $('pkRoEvent').textContent=`${ph.event||'No event'} \u00b7 ${ph.w}\u00d7${ph.h} px${ph.face_count?` \u00b7 ${ph.face_count} face${ph.face_count===1?'':'s'}`:''}`;
+  }else if(!a.kept_file){
+    bWrap.append(el('span','pk-pill pk-pill-loc','Local photo'));
+    $('pkRoEvent').textContent='Re-drop local photo to preview (crop & settings preserved).';
   }else{
     bWrap.append(el('span','pk-pill pk-pill-int','Missing from library'));
-    $('pkRoEvent').textContent='Imported photo not found in library.json \u2014 upload locally to preview.';
+    $('pkRoEvent').textContent=pk.libLoaded?'Imported photo not found in library.json \u2014 upload locally to preview.':'Loading library.json\u2026';
   }
 
   const dpi=pkComputeDpi(ph,slotDef,a.zoom,a.rot);
@@ -1319,14 +1600,15 @@ function pkRenderCanvas(){
     ctx.fillStyle='#0d0a0b';
     ctx.fillRect(0,0,cssW,cssH);
 
-    // 1. Draw the full A4 template page from tpl-N.webp (or iss01-0.webp for 10-page / Issue 01 contents)
+    // 1. Draw the full A4 template page from iss01-N.webp (for Issue 01 pages) or tpl-N.webp
+    const useIss01=pg.iss01Slide!=null;
     const tplIdx=pkGetPageTplIndex(pg,pk.selSlotKey);
-    const useIss01Contents=pg.type==='contents'&&(pk.pages.length<=10||($('pkIssueName').value||'').includes('01'));
-    const sheetIdx=useIss01Contents?0:(tplIdx>>2);
-    const tileIdx=useIss01Contents?1:(tplIdx%4);
+    const slideIdx=useIss01?pg.iss01Slide:tplIdx;
+    const sheetIdx=slideIdx>>2;
+    const tileIdx=slideIdx%4;
     const sx=(tileIdx%2)*1200, sy=Math.floor(tileIdx/2)*1697;
-    const trec=pkGetTplSheet(sheetIdx,useIss01Contents?'iss01':'tpl');
-    const orec=pkGetOvSheet(sheetIdx,useIss01Contents?'ov-iss01':'ov');
+    const trec=pkGetTplSheet(sheetIdx,useIss01?'iss01':'tpl');
+    const orec=pkGetOvSheet(sheetIdx,useIss01?'ov-iss01':'ov');
     if(trec.loaded){
       ctx.drawImage(trec.img,sx,sy,1200,1697,0,0,cssW,cssH);
     }else{
@@ -1334,11 +1616,11 @@ function pkRenderCanvas(){
       ctx.fillText('Loading page preview\u2026',cssW/2,cssH/2);
     }
 
-    // 2. Composite every assigned photo BEHIND the exact PowerPoint foreground overlay (ov-N.webp)!
+    // 2. Composite every assigned photo BEHIND the exact PowerPoint foreground overlay (ov-N.webp / ov-iss01-N.webp)!
     const def=PK_PAGE_DEFS[pg.type];
-    const visSlots=(def?def.slots:[]).filter(s=>(s.tpl??def.tpl)===tplIdx&&s.rect);
+    const visSlots=pkGetPageSlots(pg).filter(s=>useIss01?!!pkSlotRect(pg,s,tplIdx):((s.tpl??def.tpl)===tplIdx&&!!s.rect));
     for(const s of visSlots){
-      const [rx,ry,rw,rh]=pkSlotRect(s,tplIdx);
+      const [rx,ry,rw,rh]=pkSlotRect(pg,s,tplIdx);
       const x=rx*cssW, y=ry*cssH, w=rw*cssW, h=rh*cssH;
       const sa=pg.slots[s.key];
       const sph=pkResolvePhoto(sa);
@@ -1348,7 +1630,7 @@ function pkRenderCanvas(){
         ctx.fillStyle='#0b0b0d';
         ctx.fillRect(x,y,w,h);
         ctx.translate(x,y);
-        const crop=pkDrawCropped(ctx,sph,w,h,sa.fx,sa.fy,sa.zoom||1,()=>pkRenderCanvas(),sa);
+        const crop=pkDrawCropped(ctx,sph,w,h,sa.fx,sa.fy,sa.zoom||1,()=>pkRenderCanvas(),sa,true);
         ctx.restore();
 
         // Layer the exact transparent PowerPoint foreground (titles, fades, blocks, traces, logos, headers) ON TOP
@@ -1410,7 +1692,9 @@ function pkRenderCanvas(){
   if(!ph){
     cv.hidden=true;
     $('pkEmptyStage').hidden=false;
-    $('pkEmptyStage').textContent=`"${a.name}" is not in library.json. Upload the local file to preview crop.`;
+    $('pkEmptyStage').textContent=!a.kept_file
+      ?`Re-drop local photo "${a.name}" to preview crop.`
+      :`"${a.name}" is not in library.json. Upload the local file to preview crop.`;
     return;
   }
 
@@ -1434,7 +1718,7 @@ function pkRenderCanvas(){
   ctx.fillStyle='#140f11';
   ctx.fillRect(0,0,cssW,cssH);
 
-  const crop=pkDrawCropped(ctx,ph,cssW,cssH,a.fx,a.fy,a.zoom||1,()=>pkRenderCanvas(),a);
+  const crop=pkDrawCropped(ctx,ph,cssW,cssH,a.fx,a.fy,a.zoom||1,()=>pkRenderCanvas(),a,true);
   if(!crop){
     ctx.fillStyle='#c5b9ba';
     ctx.font='13px Inter,system-ui,sans-serif';
@@ -1485,6 +1769,7 @@ function pkAssignPhoto(ph){
     flipV:false,
     _photoId:ph.id
   };
+  pkMarkDirty();
   pkRenderPages();
   pkRenderCenter();
   if($('pkUnused').checked)pkApplyFilters();
@@ -1617,6 +1902,8 @@ function pkUpdateLibUsedStates(){
 
 function pkBuildExportData(){
   return {
+    schemaVersion:1,
+    savedAt:new Date().toISOString(),
     issue:$('pkIssueName').value.trim()||'The Circuit',
     pages:pk.pages.map(pg=>{
       const slots={};
@@ -1705,9 +1992,13 @@ function pkHandleImport(e){
             slots[k]=rec;
           }
         }
-        return {id:String(p.id||type),type,slots};
+        const pg={id:String(p.id||type),type,slots};
+        if(typeof p.iss01Slide==='number')pg.iss01Slide=p.iss01Slide;
+        if(Array.isArray(p.slotKeys))pg.slotKeys=p.slotKeys.slice();
+        return pg;
       });
       pkSelectFirstSlot();
+      pkMarkDirty();
       pkRenderAll();
     }catch(err){
       alert('Could not import photos.json: '+err.message);
