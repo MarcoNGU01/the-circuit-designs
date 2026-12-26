@@ -279,6 +279,12 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
             <input id="pkZoom" type="range" min="1" max="2.5" step="0.05" value="1">
             <output id="pkZoomOut">1.0&times;</output>
           </div>
+          <div class="pk-ctl-group" role="group" aria-label="Rotate and reflect">
+            <button class="pk-btn pk-btn-sm" id="pkRotL" type="button" title="Rotate 90° counter-clockwise">&cularr; 90&deg;</button>
+            <button class="pk-btn pk-btn-sm" id="pkRotR" type="button" title="Rotate 90° clockwise">&curarr; 90&deg;</button>
+            <button class="pk-btn pk-btn-sm" id="pkFlipH" type="button" aria-pressed="false" title="Reflect horizontally">&harr; Flip H</button>
+            <button class="pk-btn pk-btn-sm" id="pkFlipV" type="button" aria-pressed="false" title="Reflect vertically">&varr; Flip V</button>
+          </div>
           <label class="pk-check">
             <input id="pkFade" type="checkbox" checked>
             <span>Fade overlay</span>
@@ -635,9 +641,21 @@ function initPicker(){
     a.fx=ph&&Array.isArray(ph.faces)?pkClamp(ph.faces[0]):0.5;
     a.fy=ph&&Array.isArray(ph.faces)?pkClamp(ph.faces[1]):0.5;
     a.zoom=1.0;
+    a.rot=0;a.flipH=false;a.flipV=false;
     pkRenderCenter();
     pkRenderPages();
   };
+  const applyXf=fn=>{
+    const a=pkGetActiveAssign();
+    if(!a)return;
+    fn(a);
+    pkRenderCenter();
+    pkRenderPages();
+  };
+  $('pkRotL').onclick=()=>applyXf(a=>{a.rot=((a.rot||0)+270)%360});
+  $('pkRotR').onclick=()=>applyXf(a=>{a.rot=((a.rot||0)+90)%360});
+  $('pkFlipH').onclick=()=>applyXf(a=>{a.flipH=!a.flipH});
+  $('pkFlipV').onclick=()=>applyXf(a=>{a.flipV=!a.flipV});
 
   // Canvas focal point & slot selection interaction
   const cv=$('pkCanvas');
@@ -781,11 +799,13 @@ function pkResolvePhoto(assign){
   return null;
 }
 
-function pkComputeDpi(photo,slotDef,zoom){
+function pkComputeDpi(photo,slotDef,zoom,rot){
   if(!photo||!slotDef||!photo.w||!photo.h)return null;
   const z=zoom||1;
-  const photoAR=photo.w/photo.h;
-  const effPx=(photoAR>slotDef.ar?(photo.h*slotDef.ar):photo.w)/z;
+  const swap=rot===90||rot===270;
+  const pw=swap?photo.h:photo.w, ph=swap?photo.w:photo.h;
+  const photoAR=pw/ph;
+  const effPx=(photoAR>slotDef.ar?(ph*slotDef.ar):pw)/z;
   return Math.round(effPx/slotDef.printW);
 }
 
@@ -868,7 +888,7 @@ function pkGetPageTplIndex(pg,slotKey){
   return (slot&&slot.tpl!=null)?slot.tpl:def.tpl;
 }
 
-function pkDrawCropped(ctx,photo,destW,destH,fx,fy,zoom,onReady){
+function pkDrawCropped(ctx,photo,destW,destH,fx,fy,zoom,onReady,xf){
   let img,sx0=0,sy0=0,sw,sh;
   if(photo._img){
     img=photo._img;
@@ -890,6 +910,19 @@ function pkDrawCropped(ctx,photo,destW,destH,fx,fy,zoom,onReady){
     return false;
   }
   if(!sw||!sh)return false;
+  const rot=((xf&&xf.rot)||0)%360, flipH=!!(xf&&xf.flipH), flipV=!!(xf&&xf.flipV);
+  if(rot||flipH||flipV){
+    const swap=rot===90||rot===270;
+    const ow=swap?sh:sw, oh=swap?sw:sh;
+    const off=document.createElement('canvas');
+    off.width=ow;off.height=oh;
+    const oc=off.getContext('2d');
+    oc.translate(ow/2,oh/2);
+    if(flipH||flipV)oc.scale(flipH?-1:1,flipV?-1:1);
+    if(rot)oc.rotate(rot*Math.PI/180);
+    oc.drawImage(img,sx0,sy0,sw,sh,-sw/2,-sh/2,sw,sh);
+    img=off;sx0=0;sy0=0;sw=ow;sh=oh;
+  }
   const ar=destW/destH;
   const z=Math.max(1,zoom||1);
   let cw,ch;
@@ -963,7 +996,7 @@ function pkDrawSlotMini(cvEl,assign,slotDef){
   ctx.fillRect(0,0,w,h);
   const ph=pkResolvePhoto(assign);
   if(!ph)return;
-  pkDrawCropped(ctx,ph,w,h,assign.fx,assign.fy,assign.zoom,()=>pkDrawSlotMini(cvEl,assign,slotDef));
+  pkDrawCropped(ctx,ph,w,h,assign.fx,assign.fy,assign.zoom,()=>pkDrawSlotMini(cvEl,assign,slotDef),assign);
 }
 
 function pkUpdateMiniThumb(pageIdx,slotKey){
@@ -1136,7 +1169,7 @@ function pkRenderPages(){
 
         if(a){
           const ph=pkResolvePhoto(a);
-          const dpi=pkComputeDpi(ph,s,a.zoom);
+          const dpi=pkComputeDpi(ph,s,a.zoom,a.rot);
           const badge=el('span','pk-dpi '+pkDpiClass(dpi),dpi!=null?`${dpi}`:'?');
           badge.title=pkDpiLabel(dpi);
           row.append(badge);
@@ -1175,11 +1208,20 @@ function pkRenderCenter(){
   const a=pkGetActiveAssign();
   const ph=pkResolvePhoto(a);
 
+  const setXfBtns=(dis,a)=>{
+    ['pkRotL','pkRotR','pkFlipH','pkFlipV'].forEach(id=>{$(id).disabled=dis});
+    $('pkFlipH').setAttribute('aria-pressed',a&&a.flipH?'true':'false');
+    $('pkFlipV').setAttribute('aria-pressed',a&&a.flipV?'true':'false');
+    $('pkFlipH').style.borderColor=a&&a.flipH?'var(--red)':'';
+    $('pkFlipV').style.borderColor=a&&a.flipV?'var(--red)':'';
+  };
+
   if(!pg||!slotDef){
     $('pkSlotTitle').textContent=pg?`${pg.id} \u00b7 ${PK_PAGE_DEFS[pg.type]?.label||pg.type}`:'Select a slot';
     $('pkSlotSpec').textContent=pg?'Graphic page \u2014 no photo slots':'';
     $('pkZoom').disabled=true;
     $('pkResetCrop').disabled=true;
+    setXfBtns(true,null);
     $('pkRoName').textContent=pg?'Graphic page (no photo slots)':'No slot selected';
     $('pkRoBadges').textContent='';
     $('pkRoEvent').textContent=pg?'Previewing the full A4 template layout.':'';
@@ -1198,6 +1240,7 @@ function pkRenderCenter(){
     $('pkZoom').disabled=true;
     $('pkZoomOut').textContent='1.0\u00d7';
     $('pkResetCrop').disabled=true;
+    setXfBtns(true,null);
     $('pkRoName').textContent='No photo assigned';
     $('pkRoBadges').textContent='';
     $('pkRoEvent').textContent='Click a candidate from the library to assign it.';
@@ -1210,6 +1253,7 @@ function pkRenderCenter(){
 
   $('pkZoom').disabled=false;
   $('pkResetCrop').disabled=false;
+  setXfBtns(false,a);
   $('pkZoom').value=String(a.zoom||1);
   $('pkZoomOut').textContent=pkFmtZoom(a.zoom||1)+'\u00d7';
 
@@ -1227,9 +1271,11 @@ function pkRenderCenter(){
     $('pkRoEvent').textContent='Imported photo not found in library.json \u2014 upload locally to preview.';
   }
 
-  const dpi=pkComputeDpi(ph,slotDef,a.zoom);
+  const dpi=pkComputeDpi(ph,slotDef,a.zoom,a.rot);
   const dpiWrap=$('pkRoDpi');
+  const xfNotes=[a.rot?`${a.rot}\u00b0`:'',a.flipH?'Flip H':'',a.flipV?'Flip V':''].filter(Boolean).join(' \u00b7 ');
   dpiWrap.replaceChildren(el('span','pk-dpi '+pkDpiClass(dpi),pkDpiLabel(dpi)));
+  if(xfNotes)bWrap.append(el('span','pk-pill pk-pill-loc',xfNotes));
 
   const escapedName=a.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
   $('pkTuple').textContent=`('${escapedName}', (${pkFmtNum(a.fx)}, ${pkFmtNum(a.fy)}), ${pkFmtZoom(a.zoom||1)})`;
@@ -1302,7 +1348,7 @@ function pkRenderCanvas(){
         ctx.fillStyle='#0b0b0d';
         ctx.fillRect(x,y,w,h);
         ctx.translate(x,y);
-        const crop=pkDrawCropped(ctx,sph,w,h,sa.fx,sa.fy,sa.zoom||1,()=>pkRenderCanvas());
+        const crop=pkDrawCropped(ctx,sph,w,h,sa.fx,sa.fy,sa.zoom||1,()=>pkRenderCanvas(),sa);
         ctx.restore();
 
         // Layer the exact transparent PowerPoint foreground (titles, fades, blocks, traces, logos, headers) ON TOP
@@ -1388,7 +1434,7 @@ function pkRenderCanvas(){
   ctx.fillStyle='#140f11';
   ctx.fillRect(0,0,cssW,cssH);
 
-  const crop=pkDrawCropped(ctx,ph,cssW,cssH,a.fx,a.fy,a.zoom||1,()=>pkRenderCanvas());
+  const crop=pkDrawCropped(ctx,ph,cssW,cssH,a.fx,a.fy,a.zoom||1,()=>pkRenderCanvas(),a);
   if(!crop){
     ctx.fillStyle='#c5b9ba';
     ctx.font='13px Inter,system-ui,sans-serif';
@@ -1434,6 +1480,9 @@ function pkAssignPhoto(ph){
     fx:+fx.toFixed(3),
     fy:+fy.toFixed(3),
     zoom:1.0,
+    rot:0,
+    flipH:false,
+    flipV:false,
     _photoId:ph.id
   };
   pkRenderPages();
@@ -1574,6 +1623,9 @@ function pkBuildExportData(){
       for(const [k,a] of Object.entries(pg.slots)){
         const entry={name:a.name,fx:+Number(a.fx).toFixed(3),fy:+Number(a.fy).toFixed(3),zoom:+Number(a.zoom||1).toFixed(2)};
         if(a.kept_file)entry.kept_file=a.kept_file;
+        if(a.rot)entry.rot=a.rot;
+        if(a.flipH)entry.flipH=true;
+        if(a.flipV)entry.flipV=true;
         slots[k]=entry;
       }
       return {id:pg.id,type:pg.type,slots};
@@ -1643,7 +1695,10 @@ function pkHandleImport(e){
               kept_file:v.kept_file||null,
               fx:typeof v.fx==='number'?pkClamp(v.fx):0.5,
               fy:typeof v.fy==='number'?pkClamp(v.fy):0.5,
-              zoom:typeof v.zoom==='number'?Math.max(1,Math.min(2.5,v.zoom)):1.0
+              zoom:typeof v.zoom==='number'?Math.max(1,Math.min(2.5,v.zoom)):1.0,
+              rot:typeof v.rot==='number'?((v.rot%360)+360)%360:0,
+              flipH:!!v.flipH,
+              flipV:!!v.flipV
             };
             const ph=pkResolvePhoto(rec);
             if(ph)rec._photoId=ph.id;
