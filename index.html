@@ -503,41 +503,41 @@ addEventListener('resize',()=>{if(cur)go(at,false);if(!$('picker').hidden&&pk.in
 
 /* ================= PHOTO PICKER (#picker) ================= */
 const PK_PAGE_DEFS = {
-  cover:        {label:'Cover', tpl:0, slots:[{key:'photo', ar:0.81, printW:8.27, fade:'red-black', rect:[0,0,1,0.87]}]},
-  contents:     {label:'Hello & Contents', tpl:1, slots:[{key:'photo', ar:1.8, printW:8.27, fade:'dark', rect:[0,0,1,0.36]}]},
+  cover:        {label:'Cover', tpl:0, slots:[{key:'photo', ar:0.81, printW:8.27, fade:'red-black', rect:[0.0,0.0,1.0,0.873]}]},
+  contents:     {label:'Hello & Contents', tpl:1, slots:[{key:'photo', ar:1.8, printW:8.27, fade:'dark', rect:[0.0,0.0,1.0,0.3516]}]},
   events:       {label:'Event Log', tpl:2, slots:[
-                  {key:'photo', ar:1.9, printW:8.27, fade:'dark', rect:[0,0,1,0.36]},
-                  {key:'events.0.pics.0', ar:1.0, printW:2.29, fade:'framed', rect:[0.662,0.431,0.277,0.165]},
-                  {key:'events.1.pics.0', ar:1.5, printW:2.29, fade:'framed', rect:[0.662,0.630,0.277,0.115]},
-                  {key:'events.1.pics.1', ar:1.5, printW:2.29, fade:'framed', rect:[0.662,0.781,0.277,0.130]}
+                  {key:'photo', ar:1.9, printW:8.27, fade:'dark', rect:[0.0,0.0,1.0,0.4514]},
+                  {key:'events.0.pics.0', ar:1.0, printW:2.29, fade:'framed', rect:[0.6622,0.4324,0.2773,0.1615]},
+                  {key:'events.1.pics.0', ar:1.5, printW:2.29, fade:'framed', rect:[0.6622,0.6319,0.2773,0.1117]},
+                  {key:'events.1.pics.1', ar:1.5, printW:2.29, fade:'framed', rect:[0.6622,0.7816,0.2773,0.1283]}
                 ]},
   photos:       {label:'Photo Page', tpl:3, slots:[
-                  {key:'photo', ar:1.1, printW:8.27, fade:'dark', rect:[0,0,1,0.68]},
-                  {key:'strip.0', ar:1.52, printW:2.39, fade:'framed', rect:[0.060,0.761,0.285,0.132]},
-                  {key:'strip.1', ar:1.52, printW:2.39, fade:'framed', rect:[0.358,0.761,0.285,0.132]},
-                  {key:'strip.2', ar:1.52, printW:2.39, fade:'framed', rect:[0.655,0.761,0.285,0.132]}
+                  {key:'photo', ar:1.1, printW:8.27, fade:'dark', rect:[0.0,0.0,1.0,0.8816]},
+                  {key:'strip.0', ar:1.52, printW:2.39, fade:'framed', rect:[0.0605,0.7626,0.2885,0.1342]},
+                  {key:'strip.1', ar:1.52, printW:2.39, fade:'framed', rect:[0.3557,0.7626,0.2885,0.1342]},
+                  {key:'strip.2', ar:1.52, printW:2.39, fade:'framed', rect:[0.6510,0.7626,0.2885,0.1342]}
                 ]},
   announcement: {label:'Big Announcement', tpl:4, slots:[]},
   interview:    {label:'Team Interview', tpl:5, slots:[
-                  {key:'photo', ar:1.8, printW:8.27, fade:'left-bottom', rect:[0,0,1,0.35]},
-                  {key:'pic', ar:0.9, printW:2.29, fade:'framed', rect:[0.662,0.348,0.277,0.246]}
+                  {key:'photo', ar:1.8, printW:8.27, fade:'left-bottom', rect:[0.0,0.0,1.0,0.373], echoRect:[0.0,0.0,1.0,0.5559]},
+                  {key:'pic', ar:0.9, printW:2.29, fade:'framed', rect:[0.6622,0.3492,0.2773,0.2447], echoRect:[0.6622,0.5321,0.2773,0.1449]}
                 ]},
-  deepdive:     {label:'Project Deep Dive', tpl:7, slots:[{key:'art', ar:1.0, printW:5.56, fade:'cutout', rect:[0.24,0.25,0.56,0.56]}]},
-  committee:    {label:'Committee', tpl:8, slots:[{key:'photo', ar:1.8, printW:8.27, fade:'left-bottom', rect:[0,0,1,0.31]}]},
+  deepdive:     {label:'Project Deep Dive', tpl:7, slots:[{key:'art', ar:1.0, printW:5.56, fade:'cutout', rect:[0.2688,0.2566,0.6719,0.5419]}]},
+  committee:    {label:'Committee', tpl:8, slots:[{key:'photo', ar:1.8, printW:8.27, fade:'left-bottom', rect:[0.0,0.0,1.0,0.316]}]},
   place:        {label:'Place Feature', tpl:9, slots:[
-                  {key:'photo', ar:1.1, printW:5.28, fade:'left-bottom', rect:[0.361,0,0.639,0.44]},
-                  {key:'pic', ar:0.65, printW:2.29, fade:'framed', rect:[0.662,0.483,0.277,0.278]}
+                  {key:'photo', ar:1.1, printW:5.28, fade:'left-bottom', rect:[0.3613,0.0333,0.6387,0.4419]},
+                  {key:'pic', ar:0.65, printW:2.29, fade:'framed', rect:[0.6622,0.4822,0.2773,0.2779]}
                 ]},
   article:      {label:'Long Article', tpl:10, slots:[
-                  {key:'photo', ar:0.8, printW:4.04, fade:'framed', rect:[0.512,0,0.488,0.43]},
-                  {key:'photo2', ar:2.2, printW:8.27, fade:'framed', rect:[0,0,1,0.34], tpl:11}
+                  {key:'photo', ar:0.8, printW:4.04, fade:'framed', rect:[0.5118,0.0831,0.4882,0.4822]},
+                  {key:'photo2', ar:2.2, printW:8.27, fade:'framed', rect:[0.0,0.4989,1.0,0.4157], tpl:11}
                 ]},
-  profile:      {label:'Person Profile', tpl:12, slots:[{key:'photo', ar:0.40, printW:4.59, fade:'side', rect:[0,0,0.556,0.98]}]},
-  news:         {label:'Short News', tpl:13, slots:[{key:'photo', ar:1.9, printW:8.27, fade:'left-bottom', rect:[0,0,1,0.37]}]},
-  calendar:     {label:'Calendar', tpl:14, slots:[{key:'photo', ar:2.0, printW:8.27, fade:'left-bottom', rect:[0,0,1,0.34]}]},
-  partner:      {label:'Partner Page', tpl:15, slots:[{key:'photo', ar:2.5, printW:8.27, fade:'framed', rect:[0,0.340,1,0.235]}]},
-  join:         {label:'Join Us', tpl:16, slots:[{key:'photo', ar:0.40, printW:4.59, fade:'side', rect:[0.444,0,0.556,0.98]}]},
-  back:         {label:'Back Cover', tpl:17, slots:[{key:'photo', ar:0.93, printW:8.27, fade:'red-black', rect:[0,0,1,0.76]}]}
+  profile:      {label:'Person Profile', tpl:12, slots:[{key:'photo', ar:0.40, printW:4.59, fade:'side', rect:[0.0,0.019,0.5554,0.981]}]},
+  news:         {label:'Short News', tpl:13, slots:[{key:'photo', ar:1.9, printW:8.27, fade:'left-bottom', rect:[0.0,0.0,1.0,0.43]}]},
+  calendar:     {label:'Calendar', tpl:14, slots:[{key:'photo', ar:2.0, printW:8.27, fade:'left-bottom', rect:[0.0,0.0,1.0,0.3516]}]},
+  partner:      {label:'Partner Page', tpl:15, slots:[{key:'photo', ar:2.5, printW:8.27, fade:'framed', rect:[0.0,0.3397,1.0,0.2352]}]},
+  join:         {label:'Join Us', tpl:16, slots:[{key:'photo', ar:0.40, printW:4.59, fade:'side', rect:[0.4446,0.019,0.5554,0.981]}]},
+  back:         {label:'Back Cover', tpl:17, slots:[{key:'photo', ar:0.93, printW:8.27, fade:'red-black', rect:[0.0,0.0,1.0,0.7602]}]}
 };
 
 const PK_FADE_LABELS = {
@@ -572,6 +572,7 @@ const pk = {
   photoByKey: new Map(),
   sheets: new Map(),
   tplSheets: new Map(),
+  ovSheets: new Map(),
   viewMode: 'page',
   localSeq: 1,
   pages: [],
@@ -655,7 +656,7 @@ function initPicker(){
         const visSlots=def.slots.filter(s=>(s.tpl??def.tpl)===curTpl);
         // Prefer smaller/foreground slots first so framed side pics win over full-width headers
         const hit=visSlots.slice().reverse().find(s=>{
-          const [rx,ry,rw,rh]=s.rect;
+          const [rx,ry,rw,rh]=pkSlotRect(s,curTpl);
           return nx>=rx&&nx<=rx+rw&&ny>=ry&&ny<=ry+rh;
         });
         if(hit&&hit.key!==pk.selSlotKey){
@@ -668,7 +669,7 @@ function initPicker(){
       const slotDef=pkGetSlotDef(pk.selPageIdx,pk.selSlotKey);
       const a=pkGetActiveAssign();
       if(!slotDef||!a||!slotDef.rect)return;
-      const [rx,ry,rw,rh]=slotDef.rect;
+      const [rx,ry,rw,rh]=pkSlotRect(slotDef,curTpl);
       a.fx=pkClamp((nx-rx)/rw);
       a.fy=pkClamp((ny-ry)/rh);
       pkRenderCenter();
@@ -840,6 +841,22 @@ function pkGetTplSheet(sheetIdx){
   img.src=`tpl-${sheetIdx}.webp`;
   pk.tplSheets.set(sheetIdx,rec);
   return rec;
+}
+
+function pkGetOvSheet(sheetIdx){
+  let rec=pk.ovSheets.get(sheetIdx);
+  if(rec)return rec;
+  const img=new Image();
+  rec={img,loaded:false,failed:false};
+  img.onload=()=>{rec.loaded=true;pkRenderCanvas()};
+  img.onerror=()=>{rec.failed=true};
+  img.src=`ov-${sheetIdx}.webp`;
+  pk.ovSheets.set(sheetIdx,rec);
+  return rec;
+}
+
+function pkSlotRect(slot,tplIdx){
+  return (tplIdx===6&&slot.echoRect)?slot.echoRect:slot.rect;
 }
 
 function pkGetPageTplIndex(pg,slotKey){
@@ -1261,60 +1278,78 @@ function pkRenderCanvas(){
     // 1. Draw the full A4 template page from tpl-N.webp
     const tplIdx=pkGetPageTplIndex(pg,pk.selSlotKey);
     const sheetIdx=tplIdx>>2, tileIdx=tplIdx%4;
+    const sx=(tileIdx%2)*1200, sy=Math.floor(tileIdx/2)*1697;
     const trec=pkGetTplSheet(sheetIdx);
+    const orec=pkGetOvSheet(sheetIdx);
     if(trec.loaded){
-      const sx=(tileIdx%2)*1200, sy=Math.floor(tileIdx/2)*1697;
       ctx.drawImage(trec.img,sx,sy,1200,1697,0,0,cssW,cssH);
     }else{
       ctx.fillStyle='#c5b9ba';ctx.font='13px Inter,system-ui,sans-serif';ctx.textAlign='center';
       ctx.fillText('Loading page preview\u2026',cssW/2,cssH/2);
     }
 
-    // 2. Composite every assigned photo belonging to this template page onto its slot rect
+    // 2. Composite every assigned photo BEHIND the exact PowerPoint foreground overlay (ov-N.webp)!
     const def=PK_PAGE_DEFS[pg.type];
     const visSlots=(def?def.slots:[]).filter(s=>(s.tpl??def.tpl)===tplIdx&&s.rect);
     for(const s of visSlots){
-      const [rx,ry,rw,rh]=s.rect;
+      const [rx,ry,rw,rh]=pkSlotRect(s,tplIdx);
       const x=rx*cssW, y=ry*cssH, w=rw*cssW, h=rh*cssH;
       const sa=pg.slots[s.key];
       const sph=pkResolvePhoto(sa);
       if(sa&&sph){
         ctx.save();
         ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+        ctx.fillStyle='#0b0b0d';
+        ctx.fillRect(x,y,w,h);
         ctx.translate(x,y);
         const crop=pkDrawCropped(ctx,sph,w,h,sa.fx,sa.fy,sa.zoom||1,()=>pkRenderCanvas());
-        if(crop&&$('pkFade').checked){
-          pkDrawFadeOverlay(ctx,w,h,s.fade);
+        ctx.restore();
+
+        // Layer the exact transparent PowerPoint foreground (titles, fades, blocks, traces, logos, headers) ON TOP
+        if(orec.loaded&&$('pkFade').checked){
+          ctx.drawImage(orec.img, sx+rx*1200, sy+ry*1697, rw*1200, rh*1697, x, y, w, h);
+        }else if(crop&&$('pkFade').checked){
+          ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.translate(x,y);
+          pkDrawFadeOverlay(ctx,w,h,s.fade);ctx.restore();
         }
+
         // Focal-point ring on the active slot
         if(crop&&s.key===pk.selSlotKey){
-          const px=((sa.fx*crop.sw-crop.cx)/crop.cw)*w;
-          const py=((sa.fy*crop.sh-crop.cy)/crop.ch)*h;
+          const px=x+((sa.fx*crop.sw-crop.cx)/crop.cw)*w;
+          const py=y+((sa.fy*crop.sh-crop.cy)/crop.ch)*h;
+          ctx.save();
           ctx.strokeStyle='rgba(0,0,0,0.75)';ctx.lineWidth=3;
           ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.stroke();
           ctx.strokeStyle='#e31a1a';ctx.lineWidth=1.8;
           ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.stroke();
           ctx.fillStyle='#ff6b63';
           ctx.beginPath();ctx.arc(px,py,2,0,Math.PI*2);ctx.fill();
+          ctx.restore();
+        }
+      }else if(trec.loaded){
+        // Keep unassigned foreground sub-slots showing their original template photo cleanly
+        ctx.drawImage(trec.img, sx+rx*1200, sy+ry*1697, rw*1200, rh*1697, x, y, w, h);
+      }
+      // Subtle slot outline (only show dashed box for unassigned or multi-slot selection)
+      const isAct=s.key===pk.selSlotKey;
+      if(!sa||visSlots.length>1){
+        ctx.save();
+        ctx.strokeStyle=isAct?'rgba(227,26,26,0.85)':'rgba(255,255,255,0.30)';
+        ctx.lineWidth=isAct?1.6:1;
+        ctx.setLineDash([4,4]);
+        ctx.strokeRect(x+1,y+1,w-2,h-2);
+        ctx.setLineDash([]);
+        if(!sa){
+          const lbl=s.key+' (click a photo)';
+          ctx.font='600 10px Inter,system-ui,sans-serif';
+          const tw=ctx.measureText(lbl).width+10;
+          ctx.fillStyle=isAct?'rgba(227,26,26,0.92)':'rgba(13,10,11,0.82)';
+          ctx.fillRect(x+6,y+6,Math.min(tw,w-12),16);
+          ctx.fillStyle='#fff';
+          ctx.fillText(lbl,x+11,y+17);
         }
         ctx.restore();
       }
-      // Draw slot outline + label (solid red for active slot, subtle dashed for other slots)
-      const isAct=s.key===pk.selSlotKey;
-      ctx.save();
-      ctx.strokeStyle=isAct?'#e31a1a':'rgba(255,255,255,0.42)';
-      ctx.lineWidth=isAct?2.2:1;
-      if(!isAct)ctx.setLineDash([4,4]);
-      ctx.strokeRect(x+1,y+1,w-2,h-2);
-      ctx.setLineDash([]);
-      const lbl=s.key+(sa?'':' (empty)');
-      ctx.font='600 10px Inter,system-ui,sans-serif';
-      const tw=ctx.measureText(lbl).width+10;
-      ctx.fillStyle=isAct?'rgba(227,26,26,0.92)':'rgba(13,10,11,0.82)';
-      ctx.fillRect(x+4,y+4,Math.min(tw,w-8),16);
-      ctx.fillStyle='#fff';
-      ctx.fillText(lbl,x+9,y+15);
-      ctx.restore();
     }
     return;
   }
