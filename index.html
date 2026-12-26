@@ -221,9 +221,10 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
     <section id="xmasRec">
       <div class="group"><h2>Recommendation summary</h2><p>Which of the top 3 to pick depending on your goal.</p></div>
       <table class="map">
-        <tr><th><a href="#xmas-solder-gold">1. Solder Gold</a> &mdash; Best overall</th><td>Warm brushed-gold PCB traces sit naturally on RSA&rsquo;s dark charcoal, feel unmistakably engineered rather than clip-art, and stay harmonious next to CORA blue and ECHO orange.</td></tr>
-        <tr><th><a href="#xmas-led-fairy-string">2. LED Fairy String</a> &mdash; Pure black + red RSA</th><td>Keeps the exact black-and-red Circuit palette with zero extra accent colours, adding festive warmth purely through delicate LED fairy-light strands.</td></tr>
-        <tr><th><a href="#xmas-winter-paper">3. Winter Paper</a> &mdash; Best for ink-saving print</th><td>Crisp off-white winter paper stock drastically reduces black toner/ink coverage for physical campus handouts while keeping the 12-column grid sharp.</td></tr>
+        <tr><th><a href="#xmas-circuit-winter">Circuit Winter Edition</a> &mdash; Chosen blend</th><td>Combines your three favourite motifs into one cohesive dark RSA edition: glowing LED fairy string + LED progress bulbs, 45&deg; silver-white PCB snowflakes, and delicate dark snowfall bokeh with a snow-dusted red spine.</td></tr>
+        <tr><th><a href="#xmas-solder-gold">1. Solder Gold</a> &mdash; Luxury PCB</th><td>Matte PCB dark-pine green with copper-gold traces and solder-pad nodes, staying harmonious next to CORA blue and ECHO orange.</td></tr>
+        <tr><th><a href="#xmas-led-fairy-string">2. LED Fairy String</a> &mdash; Pure black + red RSA</th><td>Keeps the exact black-and-red Circuit palette with glowing multi-colour LED fairy-light strands along the top margin and progress bar.</td></tr>
+        <tr><th><a href="#xmas-winter-paper">3. Winter Paper</a> &mdash; Best for ink-saving print</th><td>Warm ivory-and-parchment light paper stock drastically reduces black toner/ink coverage for physical campus handouts while keeping the 12-column grid sharp.</td></tr>
       </table>
     </section>
   </main>
@@ -473,6 +474,12 @@ const PAGE_TYPES = [
 const LAYOUTS = {all:'All',blocks:'Header photo + blocks',full:'Full-page photo',side:'Side photo',open:'Open text columns',center:'Object in the centre'};
 
 const XMAS_SETS = [
+  {id:'xmas-circuit-winter',num:0,full:'xf0',pages:ISSUE01_PAGES,vibe:'robotics',top:true,xmas:true,name:'Circuit Winter Edition',
+   pick:'Chosen Blend \u00b7 10-page issue',
+   idea:'Combines LED Fairy String + 45\u00b0 PCB Snowflakes + Dark Snowfall bokeh with a snow-dusted RSA red spine and LED progress bulbs.',
+   good:'Your tailored Christmas Vol. 1 \u2014 unmistakably RSA Delft, festive on every page, with zero clutter over faces or text blocks.',
+   watch:'The Attic office photo is still 93 dpi from Vol. 1; swap in a sharper photo before printing.',
+   file:'christmas/Circuit Winter Edition (Christmas Vol 1).pptx (and .pdf)'},
   {id:'xmas-solder-gold',num:3,full:'xf1',pages:ISSUE01_PAGES,vibe:'robotics',top:true,xmas:true,name:'1. Solder Gold',
    pick:'#1 Recommended \u00b7 10-page issue',
    idea:'Warm brushed-gold PCB traces and a subtle holiday glow on deep RSA charcoal, keeping every Vol. 1 photo and word untouched.',
@@ -572,9 +579,17 @@ function buildTemplate(){
 
 let xmasCards=[];
 function buildChristmas(){
+  const setCardImg=(p,d)=>{
+    if(d.num===0){
+      const idx=[0,1,2,5,9][xmasPage];
+      tile(p,`${d.full}-${idx>>2}.webp`,2,2,idx%4);
+    }else{
+      tile(p,`xt${xmasPage}.webp`,4,3,d.num-1);
+    }
+  };
   const makeCard=d=>{
     const b=el('button','card'),p=el('span','page'),t=el('div');
-    tile(p,`xt${xmasPage}.webp`,4,3,d.num-1);
+    setCardImg(p,d);
     t.append(el('h3','',d.name));
     if(d.pick)t.append(el('span','pick',d.pick));
     t.append(el('span','tag',XMAS_VIBES[d.vibe]),el('span','d',d.idea));
@@ -592,7 +607,7 @@ function buildChristmas(){
   $('xmasOthers').replaceChildren(...otherCards.map(c=>c.b));
   choices($('xmasPage'),XMAS_PAGES,()=>xmasPage,v=>{
     xmasPage=v;
-    xmasCards.forEach(c=>tile(c.p,`xt${xmasPage}.webp`,4,3,c.d.num-1));
+    xmasCards.forEach(c=>setCardImg(c.p,c.d));
   });
   choices($('xmasVibe'),Object.entries(XMAS_VIBES).map(([k,l])=>[k,`${l} (${k==='all'?XMAS_SETS.length:XMAS_SETS.filter(x=>x.vibe===k).length})`]),()=>xmasVibe,v=>{
     xmasVibe=v;
