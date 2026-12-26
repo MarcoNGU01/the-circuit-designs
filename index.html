@@ -2,11 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>The Circuit — RSA Delft Newsletter Template &amp; Designs</title>
+<title>The Circuit — RSA Delft Newsletter Template</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abel&family=Inter:wght@400;600&display=swap">
 <style>
-/* Single-theme on purpose: RSA black and red. Layout: sticky controls over a wall of pages; one design opens as a sideways page strip. */
 :root{--ground:#0d0a0b;--panel:#1d1618;--line:#43302f;--text:#f5f0f0;--soft:#c5b9ba;--red:#e31a1a;--redtext:#ff6b63;
 --display:"Abel","Arial Narrow",sans-serif;--body:"Inter",system-ui,sans-serif;--gut:clamp(16px,4vw,48px);color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -18,16 +17,17 @@ a{color:var(--redtext)}:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
 header{background:linear-gradient(100deg,#000 5%,#3a0000 55%,#7f0000 80%,#e31a1a);padding:36px var(--gut) 30px}
 h1{font-size:clamp(36px,6vw,60px)}header p{margin:8px 0 0;max-width:64ch}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 28px;padding:0 var(--gut);background:#000;border-bottom:1px solid var(--line)}
+.tabs a{color:var(--soft);text-decoration:none;font:400 22px/1.2 var(--display);padding:14px 0 11px;border-bottom:3px solid transparent}
+.tabs a:hover{color:#fff}.tabs a[aria-current]{color:#fff;border-color:var(--red)}
 .bar{position:sticky;top:0;z-index:5;background:var(--ground);border-bottom:1px solid var(--line);padding:12px var(--gut);display:flex;flex-wrap:wrap;gap:12px 36px}
-.tabs{display:flex;flex-wrap:wrap;gap:4px 28px;padding:0 var(--gut);background:#000;border-bottom:1px solid var(--line)}.tabs a{color:var(--soft);text-decoration:none;font:400 22px/1.2 var(--display);padding:14px 0 11px;border-bottom:3px solid transparent}.tabs a:hover{color:#fff}.tabs a[aria-current]{color:#fff;border-color:var(--red)}
 .set{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.set>span{color:var(--soft);font-size:14px;margin-right:4px}
 .set button{padding:7px 13px;border:1px solid var(--line);font-size:15px;min-height:38px}
 .set button:hover{border-color:var(--soft)}.set button[aria-pressed=true]{background:var(--red);border-color:var(--red);font-weight:600}
 main{padding:32px var(--gut) 72px}
 .group{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin:0 0 18px}.group h2{font-size:32px}.group p{margin:0;color:var(--soft)}
 .wall{display:grid;gap:32px 24px;margin-bottom:56px}
-#finalists,#tplSets{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
-#others{grid-template-columns:repeat(auto-fill,minmax(min(44%,180px),1fr))}
+#tplSets{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 #tplPages{grid-template-columns:repeat(auto-fill,minmax(min(46%,210px),1fr))}
 .card{text-align:left;display:flex;flex-direction:column;gap:12px}
 .card .page{outline:1px solid var(--line);transition:outline-color .15s}.card:hover .page{outline:3px solid var(--red)}
@@ -40,7 +40,9 @@ main{padding:32px var(--gut) 72px}
 .link{color:var(--text);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--red);min-height:32px}
 .nav{display:flex;gap:24px}
 .info{padding:20px var(--gut) 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 28px}#name:focus{outline:none}
-.info h2{font-size:clamp(36px,5vw,54px)}.info p{margin:0;max-width:70ch}#facts{margin:14px 0 0;padding:0 var(--gut);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 40px}#facts dt{font-weight:600}#facts dd{margin:4px 0 0;color:var(--soft);overflow-wrap:anywhere}
+.info h2{font-size:clamp(36px,5vw,54px)}.info p{margin:0;max-width:70ch}
+#facts{margin:14px 0 0;padding:0 var(--gut);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 40px}
+#facts dt{font-weight:600}#facts dd{margin:4px 0 0;color:var(--soft);overflow-wrap:anywhere}
 .ctl{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center;padding:0 var(--gut) 14px}
 .step{display:flex;align-items:center;gap:12px;margin-left:auto}.step button{width:46px;height:42px;border:1px solid var(--line);font-size:20px}.step button:hover{border-color:var(--red)}
 .step output{min-width:15ch;text-align:center;font-variant-numeric:tabular-nums}
@@ -51,11 +53,12 @@ dialog{border:0;padding:0;background:#000;color:var(--text);width:100vw;height:1
 dialog .in{height:100%;display:flex;flex-direction:column}dialog .tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 16px;background:var(--panel)}
 dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 14px;border:1px solid var(--line)}
 #zoomarea{flex:1;min-height:0;overflow:auto}#zoompage{width:min(100%,1200px);margin:0 auto}
-#rep{padding:36px var(--gut) 72px;display:grid;gap:44px}#rep h2{font-size:34px;margin-bottom:12px}#rep h3{font-size:28px}#rep p,#rep li{max-width:68ch}#rep p{margin:0 0 12px}#rep ul{margin:0;padding-left:20px}#rep li{margin-bottom:8px}
+
+#guide{padding:36px var(--gut) 72px;display:grid;gap:44px}
+#guide h2{font-size:34px;margin-bottom:12px}#guide p,#guide li{max-width:68ch}#guide p{margin:0 0 12px}#guide ul{margin:0;padding-left:20px}#guide li{margin-bottom:8px}
 .win{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 40px;align-items:start}.win h2{font-size:clamp(38px,5vw,56px)!important}
-.duo .page,.trio .page{outline:1px solid var(--line)}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo a:hover .page,.trio a:hover .page{outline:3px solid var(--red)}
-.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:36px 28px}.trio h3{margin:14px 0 8px}.trio dl{margin:0;display:grid;gap:10px}.trio dt,.map th{font-weight:600}.trio dd{margin:2px 0 0;color:var(--soft)}
-.map{border-collapse:collapse;width:100%;max-width:980px}.map th,.map td{text-align:left;vertical-align:top;padding:12px 20px 12px 0;border-top:1px solid var(--line)}.map th{width:36%}.map td{color:var(--soft)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo .page{outline:1px solid var(--line)}.duo a:hover .page{outline:3px solid var(--red)}
+.map{border-collapse:collapse;width:100%;max-width:980px}.map th,.map td{text-align:left;vertical-align:top;padding:12px 20px 12px 0;border-top:1px solid var(--line)}.map th{width:36%;font-weight:600}.map td{color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:560px){.set>span{width:100%}.set button{padding:7px 10px}.bar{position:static}}
 </style>
@@ -65,9 +68,7 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
 <header><h1>The Circuit</h1><p id="lead"></p></header>
 <nav class="tabs" aria-label="Sections">
   <a href="#template">Template</a>
-  <a href="#designs">Round 2</a>
-  <a href="#round-1">Round 1</a>
-  <a href="#report">Report</a>
+  <a href="#guide">Style Guide &amp; Rules</a>
 </nav>
 
 <div id="tplView" hidden>
@@ -76,7 +77,7 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
   </div>
   <main>
     <section>
-      <div class="group"><h2>Finished deliverables</h2><p>Refined Callout system &middot; flat dark grey blocks, Handjet labels, 12-column grid</p></div>
+      <div class="group"><h2>Newsletter kit</h2><p>Editable PowerPoint template, Issue 01, and 2-page Style Guide</p></div>
       <div class="wall" id="tplSets"></div>
     </section>
     <section>
@@ -86,50 +87,48 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
   </main>
 </div>
 
-<div id="gal" hidden>
-<div class="bar">
-<div class="set" id="types" role="group" aria-label="Page to show"><span>Show</span></div>
-<div class="set" id="looks" role="group" aria-label="Filter by look"><span>Look</span></div>
-</div>
-<main>
-<section id="secF"><div class="group"><h2>Finalists</h2><p>Complete 10-page issues</p></div><div class="wall" id="finalists"></div></section>
-<section id="secO"><div class="group"><h2>More designs</h2><p id="samples"></p></div><div class="wall" id="others"></div></section>
-</main>
-</div>
+<div id="guide" hidden>
+  <section class="win">
+    <div>
+      <h2>The Circuit System</h2>
+      <p>A modular A4 newsletter template for RSA Delft built around blended header photography, flat dark-grey content blocks with 4 pt seams between parts of a story, Handjet for small robotic labels, and five layout families across 16 reusable page types.</p>
+      <p>Every page snaps to a shared 12-column, 14 pt baseline grid with contrast measured at &ge;4.5:1, paired with a reusable generator skill that turns any issue folder into an editable PowerPoint file and print-ready PDF.</p>
+      <p><a href="#style-guide">Open the 2-page Style Guide &rarr;</a></p>
+    </div>
+    <div class="duo">
+      <a href="#style-guide-1" aria-label="Style guide page 1"><span class="page" data-sg="0"></span></a>
+      <a href="#style-guide-2" aria-label="Style guide page 2"><span class="page" data-sg="1"></span></a>
+    </div>
+  </section>
 
-<div id="rep" hidden>
-<section class="win"><div><h2>Refined Callout Template</h2>
-<p>Based on your selection of Callout from Round 2, the final template brings together blended header photos, single flat dark-grey blocks with 4 pt seams between parts of a story, Handjet for small robotic labels, and five distinct layout families across 16 reusable page types.</p>
-<p>Every page snaps to the shared 12-column, 14 pt baseline grid, with contrast measured at &ge;4.5:1 and a reusable skill that turns any issue folder into an editable PowerPoint file and print-ready PDF.</p>
-<p><a href="#template">Browse the finished 16-page-type template, rebuilt Issue 01, and 2-page Style Guide &rarr;</a></p></div>
-<div class="duo"><a href="#the-template" aria-label="Template cover"><span class="page" data-tpl="0"></span></a><a href="#style-guide" aria-label="Style guide page 1"><span class="page" data-sg="0"></span></a></div></section>
-<section><h2>Round 2 finalists</h2><div class="trio">
-<div><a href="#status-board-3" aria-label="Status Board, events"><span class="page" data-t="2" data-n="4"></span></a><h3>1. Status Board</h3><dl><div><dt>Choose it for</dt><dd>Clear structure, easy scanning and the simplest editing.</dd></div><div><dt>Weak point</dt><dd>It is tidy more than spectacular. The dots must be updated by hand each issue.</dd></div></dl></div>
-<div><a href="#callout-7" aria-label="Callout, ECHO page"><span class="page" data-t="5" data-n="3"></span></a><h3>2. Callout (Chosen base)</h3><dl><div><dt>Choose it for</dt><dd>The strongest pictures. People and robots are the first thing you see on nearly every page.</dd></div><div><dt>Weak point</dt><dd>Refined into the final 16-page-type template with five layout families.</dd></div></dl></div>
-<div><a href="#timeline-6" aria-label="Timeline, CORA page"><span class="page" data-t="4" data-n="9"></span></a><h3>3. Timeline</h3><dl><div><dt>Choose it for</dt><dd>The most original use of the traces: one line from the cover to the last page.</dd></div><div><dt>Weak point</dt><dd>It takes the most care to edit. If a block gets taller, the line has to be moved too.</dd></div></dl></div>
-</div></section>
-<section><h2>Template system rules</h2><p>Every page in the final template and Issue 01 follows one shared set of rules.</p><table class="map">
-<tr><th>Grid</th><td>A4 portrait, 12 columns, 36 pt margins, 14 pt gutters and 14 pt vertical rhythm. Header, issue label, progress bar and page number stay locked in fixed positions.</td></tr>
-<tr><th>Blocks</th><td>One flat dark grey (#17171B), never red. Different stories stand 14 pt apart; parts of one story are separate blocks with a 4 pt seam so the group keeps one outline.</td></tr>
-<tr><th>Red &amp; team colours</th><td>Red gradient is used only as a page background (cover, announcement, back cover). CORA (#7F96FF) and ECHO (#FF6600) appear only on text, lines and the progress bar.</td></tr>
-<tr><th>Typography</th><td>Abel for titles and large figures, Handjet Medium for small robotic labels, subtitles and page numbers, Inter 10.5 on 14 pt for body copy. Curly quotes, proper dashes, no widows.</td></tr>
-<tr><th>Progress bar</th><td>One dot per page on inside pages only (never cover or back cover), adapting automatically to any issue length.</td></tr>
-<tr><th>Traces</th><td>1 to 1.5 pt thin, 45&deg; corners, ending in a ring on the exact feature named. Never across a face, never decorative.</td></tr>
-</table></section>
-<section><h2>Check before you publish Issue 01</h2><ul>
-<li><b>CORA&rsquo;s 220 Nm joint.</b> The callout points at the lower shoulder joint. Confirm with the team that this is the &ldquo;large joint&rdquo; they mean.</li>
-<li><b>People in photos.</b> Several photos were added from the RSA archive; confirm consent before publishing.</li>
-<li><b>The Attic photo.</b> The office photo is 93 dpi in print &mdash; swap in a sharper photo (&ge;1500 px wide) before printing.</li>
-<li><b>Fonts.</b> Anyone editing the PowerPoint files needs Abel, Inter and the fixed Handjet Medium from <code>template/fonts/</code>.</li>
-</ul></section>
+  <section>
+    <h2>Design rules</h2>
+    <table class="map">
+      <tr><th>Grid</th><td>A4 portrait, 12 columns, 36 pt margins, 14 pt gutters, and 14 pt vertical rhythm. Header, issue label, progress bar, and page number stay locked in fixed positions.</td></tr>
+      <tr><th>Blocks</th><td>One flat dark grey (#17171B), never red. Different stories stand 14 pt apart; parts of one story are separate blocks with a 4 pt seam so the group keeps one outline.</td></tr>
+      <tr><th>Red &amp; team colours</th><td>Red gradient is used only as a page background (cover, big announcement, back cover). CORA (#7F96FF) and ECHO (#FF6600) appear only on text, lines, and the progress bar.</td></tr>
+      <tr><th>Typography</th><td>Abel for titles and large figures, Handjet Medium for small robotic labels, subtitles, and page numbers, Inter 10.5 on 14 pt for body copy. Curly quotes, proper dashes, no widows.</td></tr>
+      <tr><th>Progress bar</th><td>One dot per page on inside pages only (never cover or back cover), adapting automatically to any issue length.</td></tr>
+      <tr><th>Traces</th><td>1 to 1.5 pt thin, 45&deg; corners, ending in a ring on the exact feature named. Never across a face, never decorative.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Before publishing an issue</h2>
+    <ul>
+      <li><b>Photos.</b> Use sharp, real RSA photos (&ge;1500 px wide for print) and confirm consent with recognisable people.</li>
+      <li><b>Technical labels.</b> Confirm part callouts and figures (such as torque or specs) with the project team.</li>
+      <li><b>Fonts.</b> Install Abel, Inter, and the fixed Handjet Medium from <code>template/fonts/</code> before editing in PowerPoint.</li>
+      <li><b>Export.</b> Export to PDF from PowerPoint and test-scan the back-cover QR code before sharing.</li>
+    </ul>
+  </section>
 </div>
 </div>
 
 <div id="one" hidden>
-<div class="top"><button class="link" id="back">All designs</button><div class="nav"><button class="link" id="prevD"></button><button class="link" id="nextD"></button></div></div>
+<div class="top"><button class="link" id="back">Back to template</button><div class="nav"><button class="link" id="prevD"></button><button class="link" id="nextD"></button></div></div>
 <div class="info"><h2 id="name" tabindex="-1"></h2><p id="idea"></p></div>
-<div class="ctl"><div class="set" id="versions" role="group" aria-label="Version"></div>
-<div class="step"><button data-s="-1" aria-label="Previous page">&larr;</button><output class="pos"></output><button data-s="1" aria-label="Next page">&rarr;</button></div></div>
+<div class="ctl"><div class="step"><button data-s="-1" aria-label="Previous page">&larr;</button><output class="pos"></output><button data-s="1" aria-label="Next page">&rarr;</button></div></div>
 <div class="strip" id="strip" tabindex="0" aria-label="Pages"></div>
 <dl id="facts"></dl>
 </div>
@@ -140,25 +139,25 @@ dialog .tools .step{margin:0}dialog .tools>button{margin-left:auto;padding:8px 1
 
 <script>
 const TPL_PAGES = [
-  'Cover','Hello and contents','Event Log','Photo page — Swarming Hackathon','Big announcement — European Robotics Hackathon',
-  'Team interview — Meet CORA','Team interview — Meet ECHO','Project deep dive — RoboArm','Committee — ManufaCo',
-  'Place — The Attic','Long article (page 1)','Long article (page 2)','Person profile','Short news','Calendar','Partner page','Join us','Back cover'
+  'Cover','Hello and contents','Event Log','Photo page \u2014 Swarming Hackathon','Big announcement \u2014 European Robotics Hackathon',
+  'Team interview \u2014 Meet CORA','Team interview \u2014 Meet ECHO','Project deep dive \u2014 RoboArm','Committee \u2014 ManufaCo',
+  'Place \u2014 The Attic','Long article (page 1)','Long article (page 2)','Person profile','Short news','Calendar','Partner page','Join us','Back cover'
 ];
-const FULL=['Cover','Hello and contents','Event Log','Event Log','European Robotics Hackathon','Meet CORA','Meet ECHO','ManufaCo','The Attic','Back cover'];
-const SG_PAGES=['Page 1 — Colour, Type & Blocks','Page 2 — All 16 Page Types, Photos, Lines & Grid'];
+const ISSUE01_PAGES = ['Cover','Hello and contents','Event Log','Event Log','European Robotics Hackathon','Meet CORA','Meet ECHO','ManufaCo','The Attic','Back cover'];
+const SG_PAGES = ['Page 1 \u2014 Colour, Type & Blocks','Page 2 \u2014 All 16 Page Types, Photos, Lines & Grid'];
 
-const TPL_SETS = [
-  {id:'the-template',r:3,name:'Full Template (16 Page Types)',full:'tpl',pages:TPL_PAGES,thumb:['tpl-0.webp',2,2,0],pick:'18-page master template',
+const SETS = [
+  {id:'the-template',name:'Full Template (16 Page Types)',full:'tpl',pages:TPL_PAGES,thumb:['tpl-0.webp',2,2,0],pick:'18-page master template',
    idea:'Every page type in one editable PowerPoint file, with clearly marked [placeholder] copy where needed.',
    good:'Building any future issue of The Circuit with flexible, even-numbered page counts.',
    watch:'Install Abel, Inter and the fixed Handjet Medium from template/fonts/ before editing in PowerPoint.',
    file:'template/The Circuit template.pptx (and .pdf)'},
-  {id:'issue-01',r:3,name:'Issue 01 — Rebuilt',full:'iss01',pages:FULL,thumb:['iss01-0.webp',2,2,0],pick:'10-page finished issue',
-   idea:'The first edition of The Circuit rebuilt on the final template system using the original texts and photos.',
-   good:'Reference example for how a real issue looks from cover to back cover.',
-   watch:'The Attic office photo is 93 dpi; replace with a sharper photo before printing.',
+  {id:'issue-01',name:'Issue 01',full:'iss01',pages:ISSUE01_PAGES,thumb:['iss01-0.webp',2,2,0],pick:'10-page complete issue',
+   idea:'The first edition of The Circuit built on the template system with the original stories and photos.',
+   good:'Reference example showing how a full 10-page issue flows from cover to back cover.',
+   watch:'The Attic office photo is 93 dpi; swap in a sharper photo before printing.',
    file:'template/The Circuit 01.pptx (and .pdf)'},
-  {id:'style-guide',r:3,name:'Style Guide',full:'sg',pages:SG_PAGES,thumb:['sg-0.webp',2,2,0],pick:'2-page quick reference',
+  {id:'style-guide',name:'Style Guide',full:'sg',pages:SG_PAGES,thumb:['sg-0.webp',2,2,0],pick:'2-page quick reference',
    idea:'Colours, typography, block spacing, all 16 page types, photo rules, trace rules and the 12-column grid.',
    good:'Onboarding new CommsCo editors or checking rules when tweaking a slide by hand.',
    watch:'Keep alongside the circuit-newsletter skill.',
@@ -173,7 +172,7 @@ const PAGE_TYPES = [
   {name:'Big Announcement',page:5,thumb:4,layout:'center',desc:'No blocks: focal robot graphic with callout tracks and dark footer.'},
   {name:'Team Interview',page:6,thumb:5,layout:'blocks',desc:'Q&A in separated blocks using the team colour (CORA blue / ECHO orange).'},
   {name:'Project Deep Dive',page:8,thumb:6,layout:'center',desc:'Cut-out robot in the centre with part callouts and three key specs.'},
-  {name:'Committee',page:9,thumb:7,layout:'blocks',desc:'Interview blocks paired with a dedicated "What is …?" explainer tile.'},
+  {name:'Committee',page:9,thumb:7,layout:'blocks',desc:'Interview blocks paired with a dedicated "What is \u2026?" explainer tile.'},
   {name:'Place Feature',page:10,thumb:8,layout:'blocks',desc:'Office, lab or workshop spotlight with three topic blocks and side photo.'},
   {name:'Long Article',page:11,thumb:9,layout:'open',desc:'Open 2-column magazine layout across one or two pages with pull quote.'},
   {name:'Person Profile',page:13,thumb:10,layout:'side',desc:'Tall side portrait, story column, pull quote and quick facts.'},
@@ -185,41 +184,8 @@ const PAGE_TYPES = [
 ];
 const LAYOUTS = {all:'All',blocks:'Header photo + blocks',full:'Full-page photo',side:'Side photo',open:'Open text columns',center:'Object in the centre'};
 
-// round 2, the new designs. look: close | daring
-const NEW = [
- {id:'status-board',n:4,name:'Status Board',look:'close',full:'f5',pick:1,idea:'Dark tiles with a progress line on top of every page. A larger dot shows which page you are on.',good:'Quick scanning. Every line and dot tells you something: page, status or question number.',watch:'The status dots have to be updated by hand each issue.',file:'round-2/finalists/1 Status Board.pptx'},
- {id:'callout',n:3,name:'Callout',look:'close',full:'f4',idea:'A big photo melts into each page, with thin traces naming what you see.',good:'Showing the people and robots. Chosen as the base for the final template.',watch:'Needs one strong photo per page, and the labels have to move with it.',file:'round-2/finalists/2 Callout.pptx'},
- {id:'timeline',n:9,name:'Timeline',look:'daring',full:'f6',idea:'One thin line runs through the whole issue and branches off at every story.',good:'Feeling like one continuous story, and the most original of the three.',watch:'The hardest of the three to rearrange, because the line has to stay connected.',file:'round-2/finalists/3 Timeline.pptx'},
- {id:'dark-modules',n:1,name:'Dark Modules',look:'close',idea:'The Modules layout from round 1, turned dark.',good:'Big numbers and short pieces of text.',watch:'Close to a layout style many others use.'},
- {id:'remaster',n:2,name:'Remaster',look:'close',idea:'The original newsletter, tidied up on a strict grid.',good:'Readers who know the first issue.',watch:'The safest option, with the fewest surprises.'},
- {id:'index',n:5,name:'Index',look:'close',idea:'A huge pixel page number sits in the same corner of every page.',good:'Finding your way, and being recognised at a glance.',watch:'The number takes space from photos and text.'},
- {id:'blend',n:6,name:'Blend',look:'daring',idea:'No boxes at all. Photos fade straight into black and red.',good:'Atmosphere, with excellent photos.',watch:'Less structure, and text can end up on busy parts of a photo.'},
- {id:'blueprint',n:7,name:'Blueprint',look:'daring',idea:'Thin outlines and labels, like a technical drawing.',good:'Issues with a lot of engineering.',watch:'Many thin lines make it the busiest to read.'},
- {id:'offset',n:8,name:'Offset',look:'daring',idea:'Tiles overlap and slide past each other.',good:'An energetic, magazine-like feel.',watch:'Moving one tile means moving its neighbours.'},
- {id:'pixel-edge',n:10,name:'Pixel Edge',look:'daring',idea:'Corners and photos break up into pixels, like the robotic letters.',good:'A strong look built from one idea.',watch:'The stepped shapes distort if you stretch them.'}];
-// round 1. n = design number (also its place in the thumbnail sheets), look: dark | mixed | white
-const OLD = [
- {id:'signal-path',n:4,name:'Signal Path',look:'dark',full:'f1',pick:1,idea:'The title is drawn in PCB traces, and one trace runs from it through every page to the QR code.',good:'Reading on screen. It has the strongest link to RSA and the RoboArm slides.',watch:'Mostly dark pages use a lot of ink. The title is a drawing, so it can\u2019t be retyped.',file:'finalists/1 Signal Path.pptx'},
- {id:'split',n:14,name:'Split',look:'mixed',full:'f3',spare:'f3b',idea:'A trace-lined edge divides each page into dark gradient and white, and moves as you flip through.',good:'Dark drama with much of the long text on white.',watch:'The most work to edit when text gets longer.',file:'finalists/2 Split.pptx'},
- {id:'bus-lines',n:6,name:'Bus Lines',look:'white',full:'f2',idea:'Every section has its own line, like a metro map. All the lines meet on the back cover.',good:'Printing, and helping readers find their way.',watch:'The inside pages show less of the black and red gradient.',file:'finalists/3 Bus Lines.pptx'},
- {id:'board-frame',n:1,name:'Board Frame',look:'dark',idea:'The PCB border from the RoboArm slides, around dark gradient pages.',good:'Matching the slides as closely as possible.',watch:'Dark throughout, and the border takes up space.'},
- {id:'red-flood',n:2,name:'Red Flood',look:'mixed',idea:'Solid red floods each page from a different side.',good:'A bold red cover with white reading pages.',watch:'Shows little black.'},
- {id:'night-shift',n:3,name:'Night Shift',look:'mixed',idea:'A dark header hands over to a white reading area along one trace.',good:'The easiest design to keep up issue after issue.',watch:'The pages look alike.'},
- {id:'schematic',n:5,name:'Schematic',look:'white',idea:'Stories are chips on a board, joined by pins and traces.',good:'Readers who love a wiring diagram.',watch:'Boxy, and slow to edit.'},
- {id:'full-bleed',n:7,name:'Full Bleed',look:'mixed',idea:'A photo-led magazine, with traces as callouts.',good:'Issues with excellent photos.',watch:'Needs a strong photo for every opening.'},
- {id:'red-duotone',n:8,name:'Red Duotone',look:'mixed',idea:'Photos become big round red vias.',good:'Making mixed-quality photos look like one set.',watch:'Hides the real colours in your photos.'},
- {id:'chamfer',n:9,name:'Chamfer',look:'mixed',idea:'Photos and panels are cut at 45 degrees, with traces in the gaps.',good:'Showing lots of photos.',watch:'Hard to rearrange.'},
- {id:'big-type',n:10,name:'Big Type',look:'mixed',idea:'Letters as large as the page allows, with stems that turn into traces.',good:'Being loud with few photos.',watch:'The title is split as CIR / CUIT.'},
- {id:'broadsheet',n:11,name:'Broadsheet',look:'white',idea:'A student newspaper with traces between the columns.',good:'Lots of text of any length.',watch:'The quietest link to the brand.'},
- {id:'swiss-red',n:12,name:'Swiss Red',look:'mixed',idea:'A strict grid with one vertical trace and one huge via.',good:'A calm, elegant look.',watch:'Circles crop group photos badly.'},
- {id:'modules',n:13,name:'Modules',look:'white',idea:'Tiles of different sizes, linked by traces in the gaps.',good:'Quick scanning.',watch:'A familiar layout style.'},
- {id:'glow',n:15,name:'Glow',look:'dark',idea:'RSA\u2019s white-hot glow, with traces that cool as they leave it.',good:'A poster-like cover.',watch:'Dark pages are tiring for long reading.'}];
-NEW.forEach(d=>d.r=2);OLD.forEach(d=>d.r=1);const ALL=[...TPL_SETS,...NEW,...OLD];
-
-const R={2:{types:['Cover','Contents','Events','Hackathon','CORA','ECHO'],tabs:['Covers','Contents','Events','Hackathon','CORA','ECHO'],page:[1,2,3,5,6,7],t:'u',rows:2,looks:{all:'All',close:'Close to the original',daring:'More daring'},lead:'Round 2: 10 dark designs for the RSA Delft newsletter. Open one to flip through its pages.',samples:'Six key pages each'},
-1:{types:['Cover','Contents','Events','Interview'],tabs:['Covers','Contents','Events','Interviews'],page:[1,2,3,6],t:'t',rows:3,looks:{all:'All',dark:'Dark',mixed:'Mixed',white:'Mostly white'},lead:'Round 1: the first 15 exploratory designs, kept for comparison.',samples:'Four sample pages each'}};
 const $=i=>document.getElementById(i), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let rd=2, type=0, look='all', tplLayout='all', cur=null, ver='', pages=[], at=0, wallY=0;
+let tplLayout='all', cur=null, pages=[], at=0, wallY=0;
 
 const tile=(e,file,cols,rows,k)=>{e.style.backgroundImage=`url("${file}")`;e.style.backgroundSize=`${cols*100}% ${rows*100}%`;
   e.style.backgroundPosition=`${cols>1?k%cols/(cols-1)*100:0}% ${rows>1?Math.floor(k/cols)/(rows-1)*100:0}%`};
@@ -228,10 +194,9 @@ const big=(e,i)=>tile(e,`${pages.src}-${i>>2}.webp`,2,2,i%4);
 function choices(box,list,now,pick){box.querySelectorAll('button').forEach(b=>b.remove());
   for(const [v,label] of list){const b=el('button','',label);b.setAttribute('aria-pressed',v===now());b.onclick=()=>{pick(v);[...box.querySelectorAll('button')].forEach((x,i)=>x.setAttribute('aria-pressed',list[i][0]===now()))};box.append(b)}}
 
-// ---- template tab
 let tplCards=[];
 function buildTemplate(){
-  $('tplSets').replaceChildren(...TPL_SETS.map(d=>{
+  $('tplSets').replaceChildren(...SETS.map(d=>{
     const b=el('button','card'),p=el('span','page'),t=el('div');
     tile(p,...d.thumb);
     t.append(el('h3','',d.name),el('span','pick',d.pick),el('span','d',d.idea));
@@ -248,45 +213,24 @@ function buildTemplate(){
   choices($('tplLayouts'),Object.entries(LAYOUTS).map(([k,l])=>[k,`${l} (${k==='all'?PAGE_TYPES.length:PAGE_TYPES.filter(x=>x.layout===k).length})`]),()=>tplLayout,v=>{tplLayout=v;tplCards.forEach(c=>c.b.hidden=tplLayout!=='all'&&c.pt.layout!==tplLayout)});
 }
 
-// ---- wall of round 1 / round 2 designs
-let cards=[];
-function build(n){rd=n;type=0;look='all';const c=R[n],L=n===2?NEW:OLD;
-  $('finalists').replaceChildren();$('others').replaceChildren();$('samples').textContent=c.samples;
-  cards=L.map(d=>{const b=el('button','card'),p=el('span','page'),t=el('div');b.append(p,t);
-    t.append(el('h3','',d.name));if(d.pick)t.append(el('span','pick',n===2?'Recommended in round 2':'Recommended in round 1'));t.append(el('span','d',d.idea));
-    b.onclick=()=>{location.hash=d.id+(type?'-'+(d.full?c.page[type]:type+1):'')};$(d.full?'finalists':'others').append(b);return{d,b,p}});
-  choices($('types'),c.tabs.map((t,i)=>[i,t]),()=>type,v=>{type=v;wall()});
-  choices($('looks'),Object.entries(c.looks).map(([k,l])=>[k,`${l} (${k==='all'?L.length:L.filter(d=>d.look===k).length})`]),()=>look,v=>{look=v;wall()});wall()}
-function wall(){const c=R[rd];
-  for(const k of cards){tile(k.p,`${c.t}${type}.webp`,5,c.rows,k.d.n-1);k.b.hidden=look!=='all'&&k.d.look!==look;k.b.setAttribute('aria-label',`${k.d.name}, ${c.types[type].toLowerCase()}`)}
-  $('secF').hidden=!cards.some(k=>k.d.full&&!k.b.hidden);$('secO').hidden=!cards.some(k=>!k.d.full&&!k.b.hidden)}
-
-// report pictures
-document.querySelectorAll('[data-t]').forEach(e=>tile(e,`u${e.dataset.t}.webp`,5,2,e.dataset.n-1));
-document.querySelectorAll('[data-tpl]').forEach(e=>tile(e,'tpl-0.webp',2,2,+e.dataset.tpl));
 document.querySelectorAll('[data-sg]').forEach(e=>tile(e,'sg-0.webp',2,2,+e.dataset.sg));
 
-// ---- one design / deliverable viewer
-function open(d,v,page){
-  const fresh=cur!==d||ver!==v;cur=d;ver=v;
+function open(d,page){
+  const fresh=cur!==d;cur=d;
   if(fresh){
-    const src=d.r===3?d.full:(v==='first'||!d.full?(d.r===2?'e':'d')+String(d.n).padStart(2,'0'):v==='spare'?d.spare:d.full);
-    pages=d.r===3?d.pages.slice():(v==='spare'?['Spare cover']:src[0]==='f'?FULL.slice():R[d.r].types.slice());pages.src=src;
+    pages=d.pages.slice();pages.src=d.full;
     $('name').textContent=d.name;$('idea').textContent=d.idea;
-    const n=d.n?String(d.n).padStart(2,'0'):'';
-    const file=d.r===3?d.file:(v==='spare'?'finalists/2 Split - alternative cover.pptx':v==='first'||!d.full?`${d.r===2?'round-2/':''}base-designs/${n} ${d.name}.pptx`:d.file);
-    $('facts').replaceChildren(...[['Good for',d.good],['Watch out for',d.watch],['File',file]].map(([a,b])=>{const g=el('div');g.append(el('dt','',a),el('dd','',b));return g}));
-    $('versions').hidden=d.r!==1||!d.full;
-    if(d.r===1&&d.full)choices($('versions'),[['','Finished issue'],...(d.spare?[['spare','Spare cover']]:[]),['first','First version']],()=>ver,x=>{location.hash=d.id+(x?'-'+x:'')});
+    $('facts').replaceChildren(...[['Good for',d.good],['Watch out for',d.watch],['File',d.file]].map(([a,b])=>{const g=el('div');g.append(el('dt','',a),el('dd','',b));return g}));
     $('strip').replaceChildren(...pages.map((t,i)=>{const f=el('figure'),b=el('button'),p=el('span','page');big(p,i);b.append(p);b.setAttribute('aria-label',`Enlarge page ${i+1}, ${t}`);
       b.onclick=()=>{go(i,false);$('zoom').showModal();show()};f.append(b,el('figcaption','',`${i+1}. ${t}`));return f}));
-    const D=d.r===3?TPL_SETS:(d.r===2?NEW:OLD),k=D.indexOf(d),L=D.length,P=D[(k+L-1)%L],N=D[(k+1)%L];
-    $('back').textContent=d.r===3?'Back to template':(d.r===2?'All round 2 designs':'All round 1 designs');
-    $('prevD').textContent='\u2190 '+P.name;$('nextD').textContent=N.name+' \u2192';$('prevD').onclick=()=>{location.hash=P.id};$('nextD').onclick=()=>{location.hash=N.id};
+    const k=SETS.indexOf(d),L=SETS.length,P=SETS[(k+L-1)%L],N=SETS[(k+1)%L];
+    $('prevD').textContent='\u2190 '+P.name;$('nextD').textContent=N.name+' \u2192';
+    $('prevD').onclick=()=>{location.hash=P.id};$('nextD').onclick=()=>{location.hash=N.id};
   }
   if($('one').hidden)wallY=scrollY;
   $('all').hidden=true;$('one').hidden=false;if(fresh){scrollTo(0,0);$('name').focus({preventScroll:true})}
-  go(page,false)}
+  go(page,false)
+}
 const left=i=>$('strip').children[i].offsetLeft-$('strip').children[0].offsetLeft;
 function label(){document.querySelectorAll('.pos').forEach(o=>o.textContent=`Page ${at+1} of ${pages.length}`);[...$('strip').children].forEach((f,i)=>f.classList.toggle('now',i===at))}
 function show(){big($('zoompage'),at);$('zoompage').setAttribute('aria-label',`${cur.name}, page ${at+1}, ${pages[at]}`);$('zoomarea').scrollTop=0}
@@ -297,33 +241,26 @@ $('strip').addEventListener('scroll',()=>{if(Date.now()<hold||$('zoom').open)ret
   if(s>0&&s+$('strip').clientWidth>=$('strip').scrollWidth-4)b=pages.length-1;
   if(b!==at){at=b;label()}},{passive:true});
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>go(at+ +b.dataset.s));
-$('closeZoom').onclick=()=>$('zoom').close();$('back').onclick=()=>{location.hash=home()};
+$('closeZoom').onclick=()=>$('zoom').close();$('back').onclick=()=>{location.hash='template'};
 addEventListener('keydown',e=>{if($('one').hidden||e.altKey||e.ctrlKey||e.metaKey)return;
-  if(e.key==='ArrowRight'){e.preventDefault();go(at+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(at-1)}else if(e.key==='Escape'&&!$('zoom').open)location.hash=home()});
+  if(e.key==='ArrowRight'){e.preventDefault();go(at+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(at-1)}else if(e.key==='Escape'&&!$('zoom').open)location.hash='template'});
 
-// ---- routing
-const home=()=>!cur?'template':cur.r===3?'template':cur.r===1?'round-1':'designs';
 function route(){
   const h=location.hash.slice(1);
-  let d=ALL.find(x=>x.id===h),v='',pg=0;
-  if(!d){const m=h.match(/^(.+?)(?:-(first|spare))?(?:-(\d+))?$/);d=m&&ALL.find(x=>x.id===m[1]);if(d){v=m[2]||'';pg=(+m[3]||1)-1}}
+  let d=SETS.find(x=>x.id===h),pg=0;
+  if(!d){const m=h.match(/^(.+?)-(\d+)$/);d=m&&SETS.find(x=>x.id===m[1]);if(d)pg=(+m[2]||1)-1}
   if($('zoom').open)$('zoom').close();
-  if(d){if(d.r!==3&&d.r!==rd)build(d.r);return open(d,d.r===1&&d.full&&(v!=='spare'||d.spare)?v:'',pg)}
-  const tab=(h==='designs'||h==='round-1'||h==='report')?h:'template';
-  if(tab==='designs'&&rd!==2){build(2);wallY=0}
-  if(tab==='round-1'&&rd!==1){build(1);wallY=0}
+  if(d)return open(d,pg);
+  const tab=h==='guide'?'guide':'template';
   $('tplView').hidden=tab!=='template';
-  $('gal').hidden=tab!=='designs'&&tab!=='round-1';
-  $('rep').hidden=tab!=='report';
-  $('lead').textContent=tab==='template'?'Final 16-page-type newsletter template, rebuilt Issue 01, and 2-page Style Guide for RSA Delft.':
-    tab==='report'?'Design system summary, Round 2 comparison, and pre-print checklist.':R[tab==='round-1'?1:2].lead;
+  $('guide').hidden=tab!=='guide';
+  $('lead').textContent=tab==='guide'?'Design rules, typography, grid, and pre-print checklist for The Circuit.':'Modular 16-page-type newsletter template, Issue 01, and style guide for RSA Delft.';
   [...document.querySelectorAll('.tabs a')].forEach(a=>{if(a.hash==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  const was=!$('one').hidden,c=cards.find(x=>x.d===cur);cur=null;$('one').hidden=true;$('all').hidden=false;
-  if(tab==='report'||tab==='template')scrollTo(0,0);
-  else if(was){scrollTo(0,wallY);if(c&&!c.b.hidden)c.b.focus({preventScroll:true})}
+  const was=!$('one').hidden;cur=null;$('one').hidden=true;$('all').hidden=false;
+  if(tab==='guide')scrollTo(0,0);else if(was)scrollTo(0,wallY);
 }
 addEventListener('resize',()=>{if(cur)go(at,false)});addEventListener('hashchange',route);
-buildTemplate();build(2);route();
+buildTemplate();route();
 </script>
 </body>
 </html>
